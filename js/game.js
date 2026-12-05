@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const wrap=$('game'),cv=$('cv');
 const WX=12.6,WZ=8.6,RANGE=4.6,FOV=1.05,DAWN=180,MAXP=520;
 const SP={walk:3.0,sneak:1.5,patrol:1.6,track:2.2,chase:2.8,king:2.0};
-const OBS=[[-1.3,-5.8,1.3,-3.2],[-10.1,0.35,-4.9,2.65],[-9,3.75,-6,5.75],[7.5,-8.6,11.5,-6.9],[-12.8,-6,-12,-3],[3.25,3.25,4.75,4.75],[11,7,12.4,8.4]];
+const OBS=[[-1.3,-5.8,1.3,-3.2],[-10.1,0.35,-4.9,2.65],[-9,3.75,-6,5.75],[7.5,-8.6,11.5,-6.9],[-12.8,-6,-12,-3],[3.25,3.25,4.75,4.75],[11,7,12.4,8.4],[10.8,3.6,12.4,5.2]];
 const WARM={x:-10.4,z:-4.5,r:2.6};
 
 const P0=[[-3,-1.5],[3.5,-1.5],[9.5,1.5],[8,6],[1,6.5],[-2.5,2.5]],P1=[[-3,-7],[-9,-6.8],[-11,-1.5],[-11,6.2],[-4,6.6],[-3.5,-0.5]];
@@ -103,7 +103,7 @@ function mouseMesh(){const g=new THREE.Group();
 function label(txt,col){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle=col;x.beginPath();x.arc(32,32,28,0,7);x.fill();
  x.fillStyle='#0b1430';x.font='bold 44px Rubik,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,32,35);
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(0.8,0.8,1);s.position.y=1.6;s.visible=false;return s}
-function snowman(){const g=new THREE.Group();
+function snowman(){if(HOL['snowman-hat']){const o=HOL['snowman-hat'].clone();return fitH(o,1.9)}const g=new THREE.Group();
  g.add(mesh(new THREE.SphereGeometry(0.5,14,10),M.white,0,0.45,0));g.add(mesh(new THREE.SphereGeometry(0.36,14,10),M.white,0,1.1,0));
  g.add(mesh(new THREE.SphereGeometry(0.26,14,10),M.white,0,1.6,0));
  const n=mesh(new THREE.ConeGeometry(0.06,0.3,8),M.orange,0,1.6,0.3);n.rotation.x=Math.PI/2;g.add(n);
@@ -149,7 +149,20 @@ function loadProps(){if(!THREE.GLTFLoader)return;const L=new THREE.GLTFLoader();
   const k=Math.min(pr[2]/(sz.x||1),pr[3]/(sz.z||1));o.scale.multiplyScalar(k);o.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(o),c=new THREE.Vector3();b2.getCenter(c);
   o.position.x-=c.x;o.position.z-=c.z;o.position.y-=b2.min.y;o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});
   let host=pr[1];if(!host){host=new THREE.Group();host.position.set(pr[5],0,pr[6]);scene.add(host)}else clearKids(host);host.add(o)},undefined,()=>{})}
-function applyModels(){loadProps();const h=makeRig('hero');if(h){clearKids(heroG);heroG.add(h.w);heroRig=h}
+const HOL={},TRAIN_ROT=0;let train=[],trainA=0;
+function fitH(o,h,rot){o.rotation.y=rot||0;o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),sz=new THREE.Vector3();b.getSize(sz);o.scale.multiplyScalar(h/(sz.y||1));
+ o.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(o),c=new THREE.Vector3();b2.getCenter(c);o.position.x-=c.x;o.position.z-=c.z;o.position.y-=b2.min.y;
+ o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});const w=new THREE.Group();w.add(o);return w}
+const DECOR=[['present-a-cube',-0.95,0,-3.45,0.55,0.3],['present-b-round',1.0,0,-3.5,0.5,0],['present-a-rectangle',0.15,0,-3.3,0.45,0.2],['present-b-cube',-1.0,0,-5.5,0.5,0.6],['present-a-cube',1.1,0,-5.4,0.4,-0.4],
+ ['wreath-decorated',-7,3.3,-8.62,1.5,0],['wreath-decorated',6.2,3.3,-8.62,1.5,0],['sock-red-cane',-12.72,2.4,5.2,1.0,Math.PI/2],['sock-green',-12.72,2.4,6.4,1.0,Math.PI/2],
+ ['reindeer',11.5,0,4.4,1.5,-Math.PI/2],
+ ['gingerbread-man',-7.0,0,4.75,0.5,0.4,'table'],['candy-cane-red',-4.4,0,0.2,0.9,0.5]];
+function loadHoliday(){if(!THREE.GLTFLoader)return;const L=new THREE.GLTFLoader(),files=[...new Set(DECOR.map(d=>d[0]).concat(['snowman-hat','train-locomotive','train-wagon']))];let left=files.length;
+ files.forEach(f=>L.load('assets/models/holiday-kit/'+f+'.glb',g=>{HOL[f]=g.scene;if(--left===0)placeHoliday()},undefined,()=>{if(--left===0)placeHoliday()}))}
+function placeHoliday(){for(const d of DECOR){const g=HOL[d[0]];if(!g)continue;const w=fitH(g.clone(),d[4],d[5]);let y=d[2];
+  if(d[6]==='table'){const tb=new THREE.Box3().setFromObject(table);y=tb.max.y}w.position.set(d[1],y,d[3]);scene.add(w)}
+ ['train-locomotive','train-wagon','train-wagon'].forEach(f=>{if(HOL[f]){const w=fitH(HOL[f].clone(),0.55,0);scene.add(w);train.push(w)}})}
+function applyModels(){loadProps();loadHoliday();const h=makeRig('hero');if(h){clearKids(heroG);heroG.add(h.w);heroRig=h}
  const t=makeRig('tree');if(t){clearKids(tree);tree.add(t.w)}}
 const prMesh=new THREE.InstancedMesh(new THREE.CircleGeometry(0.13,10),new THREE.MeshBasicMaterial({color:0x5c74b0}),MAXP);scene.add(prMesh);
 const PR=[];for(let i=0;i<MAXP;i++)PR.push({x:0,z:0,h:0,born:-99,life:0,seq:-1});
@@ -304,6 +317,7 @@ function draw(dt){
   if(k.rig&&k.rig.mixer){const ks=k.state==='slip'?0:k.state==='charge'?SP.king*1.3:k.state==='rush'?SP.king*1.2:k.state==='track'?SP.king:SP.king*0.4;setAnim(k.rig,'walk',ks?rateOf(k.rig,'walk',ks):0);k.rig.mixer.update(dt)}
   k.cone.material.opacity=k.state==='charge'?0.42:0.26;k.cone.scale.setScalar(metel>0?0.5:1);k.ex.visible=k.state==='charge';k.qu.visible=k.state==='rush'||k.state==='slip'}
  bulbs.forEach((b,i)=>b.visible=Math.sin(clock*2+i*1.7)>-0.6);
+ trainA+=dt*0.32;train.forEach((w,i)=>{const a=trainA-i*0.36;w.position.set(Math.cos(a)*2.25,0,-4.5+Math.sin(a)*2.25);w.rotation.y=-a+TRAIN_ROT});
  for(let i=0;i<MAXP;i++){const q=PR[i],a=q.seq<0?1:(clock-q.born)/q.life,s=q.seq<0||a>=1?0:Math.min(1,(1-a)*1.6);
   dummy.position.set(q.x,0.02,q.z);dummy.rotation.set(-Math.PI/2,0,-q.h);dummy.scale.set(s*(q.k||1),s*1.7*(q.k||1),s);dummy.updateMatrix();prMesh.setMatrixAt(i,dummy.matrix)}
  prMesh.instanceMatrix.needsUpdate=true;
