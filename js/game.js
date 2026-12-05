@@ -1,19 +1,19 @@
 {
 const $=id=>document.getElementById(id);
 const wrap=$('game'),cv=$('cv');
-const WX=12.6,WZ=8.6,RANGE=5.6,FOV=1.2,DAWN=150,MAXP=520;
-const SP={walk:3.0,sneak:1.5,patrol:1.9,track:2.7,chase:3.5,king:2.3};
-const OBS=[[0.7,-3.3,3.3,-0.7],[-9.5,-7.1,-4.5,-4.9],[4.5,2,7.5,4],[7,-8.6,11,-6.6],[-12.8,-0.6,-12,2.6],[-3.75,3.25,-2.25,4.75]];
-const WARM={x:-10.4,z:1,r:2.7};
+const WX=12.6,WZ=8.6,RANGE=4.6,FOV=1.05,DAWN=180,MAXP=520;
+const SP={walk:3.0,sneak:1.5,patrol:1.6,track:2.2,chase:2.8,king:2.0};
+const OBS=[[-1.3,-5.8,1.3,-3.2],[-10.1,0.35,-4.9,2.65],[-9,3.75,-6,5.75],[7.5,-8.6,11.5,-6.9],[-12.8,-6,-12,-3],[3.25,3.25,4.75,4.75],[11,7,12.4,8.4]];
+const WARM={x:-10.4,z:-4.5,r:2.6};
 
-const P0=[[-3.5,-4.4],[5.5,-4.6],[10,-1.2],[9.5,1.2],[9,5.5],[3,6],[-1.5,1.8]],P1=[[-7.5,-3.5],[-11,-3.5],[-11,4.2],[-6,5.5],[-5,0]];
+const P0=[[-3,-1.5],[3.5,-1.5],[9.5,1.5],[8,6],[1,6.5],[-2.5,2.5]],P1=[[-3,-7],[-9,-6.8],[-11,-1.5],[-11,6.2],[-4,6.6],[-3.5,-0.5]];
 const LEVELS=[
- {id:'wake',title:'Гостиная',k:'Ночь Щелкунчика · уровень 1 из 2',dawn:150,music:'stealth',ice:[[6.6,-1.2,3.0,1.9]],
-  sold:[[-11.2,6.8],[11.3,-4.2],[-11.3,-7.9]],paths:[P0,P1],
+ {id:'wake',title:'Гостиная',k:'Ночь Щелкунчика · уровень 1 из 2',dawn:180,music:'stealth',ice:[[6,-1,2.8,1.8]],
+  sold:[[-11.3,7.6],[11.3,-3.2],[-10.6,-7.9]],paths:[P0,P1],
   intro:'Мышиный король готовит набег. Прокрадись по заснеженной комнате и разбуди трёх солдатиков до рассвета. Каждый шаг оставляет след, а мыши идут по следам.',
   hint:'Разбуди трёх солдатиков в золотых кругах. Иди: WASD или стрелки, на телефоне тяни пальцем.'},
- {id:'king',title:'Мышиный король',k:'Финал · уровень 2 из 2',dawn:120,music:'boss',ice:[[6.6,-1.2,2.6,1.7],[-6.2,2.2,2.2,1.4],[-1.4,-5.6,2.0,1.2]],
-  sold:[[10.4,-1.0],[-6.2,4.4],[-1.4,-7.9]],paths:[P0],king:[-11,-7.6],
+ {id:'king',title:'Мышиный король',k:'Финал · уровень 2 из 2',dawn:150,music:'boss',ice:[[6,-1,2.4,1.6],[-6.5,-4.2,2.0,1.3],[0.4,2.4,2.0,1.2]],
+  sold:[[9.4,-1.2],[-6.5,-6.3],[0.4,4.3]],paths:[P0],king:[-10.6,-7.6],
   intro:'Солдатики проснулись, и тут явился сам Мышиный король. Он идёт по твоим следам. Проведи след прямо через лёд: на льду следы обрываются, король по инерции выбежит на лёд и поскользнётся. Три падения — три короны долой.',
   hint:'Король идёт по твоим следам. Пройди прямо через лёд — король выбежит за тобой и поскользнётся.'}];
 let LV=0,L=LEVELS[0],iceList=[],king=null;
@@ -54,23 +54,26 @@ function buildIce(){for(const i of iceList)scene.remove(i.m);iceList=L.ice.map(d
  m.rotation.x=-Math.PI/2;m.scale.set(d[2],d[3],1);scene.add(m);return{x:d[0],z:d[1],rx:d[2],rz:d[3],m,broken:false}})}
 function crack(i){i.broken=true;i.m.material.color.setHex(0xdfe8f7);i.m.material.roughness=0.9;i.m.material.metalness=0;i.m.material.opacity=0.55}
 const warm=mesh(new THREE.CircleGeometry(WARM.r,40),mat(0x8a5a33,{roughness:0.6}),WARM.x,0.014,WARM.z,false);warm.rotation.x=-Math.PI/2;scene.add(warm);
-const rad=new THREE.Group();scene.add(rad);rad.position.set(-12.4,0,1);
+const rad=new THREE.Group();scene.add(rad);rad.position.set(-12.4,0,-4.5);
 for(let i=0;i<7;i++)rad.add(box(0.5,1.3,0.32,mat(0xa3a8b6,{metalness:0.5,roughness:0.4}),0,0.75,-1.4+i*0.47));
-const warmLight=new THREE.PointLight(0xff8a3d,1.1,7);warmLight.position.set(-11,1.2,1);scene.add(warmLight);
+const warmLight=new THREE.PointLight(0xff8a3d,1.1,7);warmLight.position.set(-11,1.2,-4.5);scene.add(warmLight);
 
-const sofa=new THREE.Group();scene.add(sofa);sofa.position.set(-7,0,-6);const sm=mat(0x8b2f3a);
+const sofa=new THREE.Group();scene.add(sofa);sofa.position.set(-7.5,0,1.5);const sm=mat(0x8b2f3a);
 sofa.add(box(5,0.8,2.2,sm,0,0.5,0));sofa.add(box(5,1.4,0.5,sm,0,1.1,-0.85));sofa.add(box(0.5,1.1,2.2,sm,-2.5,0.8,0));sofa.add(box(0.5,1.1,2.2,sm,2.5,0.8,0));
-const table=new THREE.Group();scene.add(table);table.position.set(6,0,3);
+const table=new THREE.Group();scene.add(table);table.position.set(-7.5,0,4.75);
 table.add(box(3.2,0.18,2.2,M.wood,0,1.1,0));[[-1.4,-0.9],[1.4,-0.9],[-1.4,0.9],[1.4,0.9]].forEach(l=>table.add(box(0.16,1.1,0.16,M.wood,l[0],0.55,l[1])));
 table.add(box(0.6,0.3,0.6,M.orange,0.6,1.35,0.2));
-const shelf=new THREE.Group();scene.add(shelf);shelf.position.set(9,0,-7.6);shelf.add(box(4,3.6,1.2,mat(0x5a3418),0,1.8,0));
+const shelf=new THREE.Group();scene.add(shelf);shelf.position.set(9.5,0,-7.75);shelf.add(box(4,3.6,1.2,mat(0x5a3418),0,1.8,0));
 [0x2f5fb3,0xd8343a,0xf2c14e,0x1f7a4d,0x6b4fb8].forEach((c,i)=>shelf.add(box(0.35,0.9,0.6,mat(c),-1.4+i*0.6,2.6,0.4)));
-[[-3.3,0,4.3,0xd8343a],[-2.6,0,3.7,0xf2c14e],[-3,0.8,4,0x2f5fb3]].forEach(b=>scene.add(box(0.75,0.75,0.75,mat(b[3]),b[0],b[1]+0.38,b[2])));
-const tree=new THREE.Group();scene.add(tree);tree.position.set(2,0,-2);tree.scale.setScalar(1.3);
+[[3.7,0,4.3,0xd8343a],[4.4,0,3.7,0xf2c14e],[4,0.8,4,0x2f5fb3]].forEach(b=>scene.add(box(0.75,0.75,0.75,mat(b[3]),b[0],b[1]+0.38,b[2])));
+const tree=new THREE.Group();scene.add(tree);tree.position.set(0,0,-4.5);tree.scale.setScalar(1.3);
 tree.add(mesh(new THREE.CylinderGeometry(0.25,0.3,0.6,10),mat(0x5a3418),0,0.3,0));
 [[1.3,1.4,1.1],[1.0,1.2,1.9],[0.7,1.0,2.6]].forEach(c=>tree.add(mesh(new THREE.ConeGeometry(c[0],c[1],9),M.green,0,c[2],0)));
 tree.add(mesh(new THREE.OctahedronGeometry(0.28),M.star,0,3.3,0));
-const tl=new THREE.PointLight(0xffb46b,0.7,10);tl.position.set(2,3.5,-2);scene.add(tl);
+const bulbs=[];{const cols=[0xff5a4a,0xf2c14e,0x5fd39a,0x6aa8ff];let i=0;
+ for(let x=-12.4;x<=12.4;x+=0.9){const y=5.4-Math.abs(Math.sin(x*0.7))*0.45;const b=mesh(new THREE.SphereGeometry(0.11,8,6),new THREE.MeshBasicMaterial({color:cols[i%4]}),x,y,-WZ-0.32,false);scene.add(b);bulbs.push(b);i++}
+ for(let z=-8.2;z<=8.2;z+=0.9){const y=5.4-Math.abs(Math.sin(z*0.7))*0.45;const b=mesh(new THREE.SphereGeometry(0.11,8,6),new THREE.MeshBasicMaterial({color:cols[i%4]}),-WX-0.32,y,z,false);scene.add(b);bulbs.push(b);i++}}
+const tl=new THREE.PointLight(0xffb46b,0.7,10);tl.position.set(0,3.5,-4.5);scene.add(tl);
 
 function nutcracker(){const g=new THREE.Group();
  g.add(mesh(new THREE.CylinderGeometry(0.32,0.34,0.5,14),M.black,0,0.25,0));
@@ -114,17 +117,17 @@ let heroRig=null;
 function modelBox(obj){obj.updateMatrixWorld(true);const b=new THREE.Box3();let skinned=false;
  obj.traverse(o=>{if(o.isBone){skinned=true;const v=new THREE.Vector3();o.getWorldPosition(v);b.expandByPoint(v)}});
  if(!skinned)return new THREE.Box3().setFromObject(obj);b.max.y+=(b.max.y-b.min.y)*0.12;return b}
-function fitModel(obj,h){const b=modelBox(obj),sz=new THREE.Vector3();b.getSize(sz);obj.scale.multiplyScalar(h/(sz.y||1));
+function fitModel(obj,h,flip){const b=modelBox(obj),sz=new THREE.Vector3();b.getSize(sz);obj.scale.multiplyScalar(h/(sz.y||1));
  const b2=modelBox(obj),c=new THREE.Vector3();b2.getCenter(c);obj.position.x-=c.x;obj.position.z-=c.z;obj.position.y-=b2.min.y;
  let rig=false;obj.traverse(o=>{if(o.isBone)rig=true;if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
- const w=new THREE.Group(),r=new THREE.Group();r.rotation.y=rig?Math.PI:0;r.add(obj);w.add(r);return w}
+ const w=new THREE.Group(),r=new THREE.Group();r.rotation.y=rig&&flip!==false?Math.PI:0;r.add(obj);w.add(r);return w}
 const VNAT={};
 function natSpeed(sc,clip){let foot=null;sc.traverse(o=>{if(!foot&&o.isBone&&/LeftFoot$/.test(o.name))foot=o});if(!foot)return 0;
  const mx=new THREE.AnimationMixer(sc);mx.clipAction(clip).play();let sum=0,pz=null;const v=new THREE.Vector3();
  for(let i=0;i<=120;i++){mx.setTime(clip.duration*i/120);sc.updateMatrixWorld(true);foot.getWorldPosition(v);if(pz!==null)sum+=Math.abs(v.z-pz);pz=v.z}
  mx.stopAllAction();mx.uncacheRoot(sc);return sum/(1.2*clip.duration)}
 function makeRig(k){const g=MODELS[k];if(!g)return null;const sc=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(g.scene):g.scene.clone();
- const w=fitModel(sc,MODEL_LIST[k][1]),rig={w,mixer:null,actions:{},cur:null};const list=CLIPS[k];if(!list)return rig;
+ const w=fitModel(sc,MODEL_LIST[k][1],!(k==='mouse'||k==='king')),rig={w,mixer:null,actions:{},cur:null};const list=CLIPS[k];if(!list)return rig;
  for(const name in list){const src=MODELS[list[name]];const clip=src&&src.animations&&src.animations[0];if(!clip)continue;
   const key=k+'.'+name;if(VNAT[key]===undefined)VNAT[key]=natSpeed(sc,clip);
   if(!rig.mixer)rig.mixer=new THREE.AnimationMixer(sc);rig.actions[name]={a:rig.mixer.clipAction(clip),v:VNAT[key],d:clip.duration}}
@@ -140,7 +143,13 @@ function soldierLook(s,mode){s.mode=mode;s.t=0;const k=mode==='sleep'?'sleep':mo
  if(!r){if(mode==='sleep'){s.b.rotation.z=Math.PI/2;s.b.position.set(0,0.3,0)}return}
  clearKids(s.b);s.b.rotation.z=0;s.b.position.set(0,0,0);s.b.add(r.w);s.rig=r;
  if(mode==='sleep')setAnim(r,'doze',0.8);if(mode==='wake')setAnim(r,'wake',1.2,true)}
-function applyModels(){const h=makeRig('hero');if(h){clearKids(heroG);heroG.add(h.w);heroRig=h}
+const PROPS=[['loungeSofa',sofa,5.2,2.3,0],['tableCoffee',table,3.0,2.0,0],['bookcaseClosedWide',shelf,4.0,1.3,0],['pottedPlant',null,1.2,1.2,0,11.6,7.6]];
+function loadProps(){if(!THREE.GLTFLoader)return;const L=new THREE.GLTFLoader();
+ for(const pr of PROPS)L.load('assets/models/kenney/'+pr[0]+'.glb',g=>{const o=g.scene;o.rotation.y=pr[4];o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),sz=new THREE.Vector3();b.getSize(sz);
+  const k=Math.min(pr[2]/(sz.x||1),pr[3]/(sz.z||1));o.scale.multiplyScalar(k);o.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(o),c=new THREE.Vector3();b2.getCenter(c);
+  o.position.x-=c.x;o.position.z-=c.z;o.position.y-=b2.min.y;o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});
+  let host=pr[1];if(!host){host=new THREE.Group();host.position.set(pr[5],0,pr[6]);scene.add(host)}else clearKids(host);host.add(o)},undefined,()=>{})}
+function applyModels(){loadProps();const h=makeRig('hero');if(h){clearKids(heroG);heroG.add(h.w);heroRig=h}
  const t=makeRig('tree');if(t){clearKids(tree);tree.add(t.w)}}
 const prMesh=new THREE.InstancedMesh(new THREE.CircleGeometry(0.13,10),new THREE.MeshBasicMaterial({color:0x5c74b0}),MAXP);scene.add(prMesh);
 const PR=[];for(let i=0;i<MAXP;i++)PR.push({x:0,z:0,h:0,born:-99,life:0,seq:-1});
@@ -242,7 +251,7 @@ function update(dt){
   else if(m.state==='lost'){m.t-=dt;m.h+=dt*2.6;if(m.t<=0)m.state='patrol'}
   if(Math.hypot(m.x-p.x,m.z-p.z)<0.85)return finish(false,'Мышь схватила Щелкунчика. Обходи конусы обзора сзади.')}
  if(seen&&!lastSeen)$('flash').classList.add('on');if(!seen&&lastSeen)$('flash').classList.remove('on');lastSeen=seen;
- alert=Math.max(0,Math.min(1,alert+(seen?dt*1.0:-dt*0.35)));
+ alert=Math.max(0,Math.min(1,alert+(seen?dt*0.7:-dt*0.45)));
  if(alert>=1)return finish(false,'Мыши подняли тревогу. Двигайся вне конусов и обрывай следы.');
 
  if(king){const k=king;k.imm=Math.max(0,k.imm-dt);
@@ -294,6 +303,7 @@ function draw(dt){
  if(king){const k=king;k.g.position.set(k.x,0,k.z);k.g.rotation.y=k.h;k.g.rotation.z=k.state==='slip'?Math.sin(clock*18)*0.25:0;
   if(k.rig&&k.rig.mixer){const ks=k.state==='slip'?0:k.state==='charge'?SP.king*1.3:k.state==='rush'?SP.king*1.2:k.state==='track'?SP.king:SP.king*0.4;setAnim(k.rig,'walk',ks?rateOf(k.rig,'walk',ks):0);k.rig.mixer.update(dt)}
   k.cone.material.opacity=k.state==='charge'?0.42:0.26;k.cone.scale.setScalar(metel>0?0.5:1);k.ex.visible=k.state==='charge';k.qu.visible=k.state==='rush'||k.state==='slip'}
+ bulbs.forEach((b,i)=>b.visible=Math.sin(clock*2+i*1.7)>-0.6);
  for(let i=0;i<MAXP;i++){const q=PR[i],a=q.seq<0?1:(clock-q.born)/q.life,s=q.seq<0||a>=1?0:Math.min(1,(1-a)*1.6);
   dummy.position.set(q.x,0.02,q.z);dummy.rotation.set(-Math.PI/2,0,-q.h);dummy.scale.set(s*(q.k||1),s*1.7*(q.k||1),s);dummy.updateMatrix();prMesh.setMatrixAt(i,dummy.matrix)}
  prMesh.instanceMatrix.needsUpdate=true;
