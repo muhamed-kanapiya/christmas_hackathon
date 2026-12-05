@@ -4,91 +4,109 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Следы на снегу</title>
+<meta name="description" content="Рождественский стелс по мотивам «Щелкунчика»: зимняя ночь в Караганде, где следы на снегу выдают героя.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Rubik:wght@400;500;700&display=swap&subset=cyrillic,cyrillic-ext" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-lv="wake">
 <canvas id="snowfx" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="horn" viewBox="0 0 40 40"><path d="M20 36V21M20 21C21 8 34 8 32 19c-1 5-7 4-5-1M20 21C19 8 6 8 8 19c1 5 7 4 5-1"/></symbol>
+</defs></svg>
 <main class="game" id="game" aria-label="Игра «Следы на снегу»">
   <canvas id="cv" tabindex="0"></canvas>
   <div class="flash" id="flash"></div>
   <div class="hud">
-    <div class="pill"><span id="hSoldL">Солдатики</span><b id="hSold">0 из 3</b></div>
-    <div class="pill lvl2"><span>Армия</span><b id="hArmy">3 из 3</b></div>
+    <div class="pill"><span id="hGoalL">Солдатики</span><b id="hGoal">0 из 3</b></div>
+    <div class="pill only-king"><span>Армия</span><b id="hArmy">3 из 3</b></div>
     <div class="pill" id="pTime"><span>До рассвета</span><b id="hTime">4:00</b></div>
-    <div class="pill lvl1" id="pMetel"><span>Метель через</span><b id="hMetel">30 с</b></div>
+    <div class="pill only-stealth" id="pMetel"><span>Метель через</span><b id="hMetel">30 с</b></div>
     <div class="pill"><span>Снеговики</span><b id="hLure">2</b></div>
-      </div>
+    <div class="pill egg"><span>Находки</span><b id="hEgg">0 из 5</b></div>
+  </div>
   <div class="goal"><span id="goal">Разбуди солдатиков</span><b id="goalN">0 из 3</b></div>
-  <div class="hint" id="hint"></div>
+  <div class="hint" id="hint" role="status"></div>
+  <div class="eggCard" id="eggCard" aria-live="polite">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#horn"/></svg>
+    <div><span id="eggK">Находка</span><b id="eggT"></b><p id="eggX"></p></div>
+  </div>
   <div class="ctrl">
-    <button class="btn" id="menuBtn" type="button" aria-label="Пауза">❚❚ Пауза<small>Esc</small></button>
+    <button class="btn" id="menuBtn" type="button" aria-label="Пауза">Пауза<small>Esc</small></button>
     <button class="btn" id="muteBtn" type="button">Звук: вкл</button>
-    <button class="btn lvl1" id="sneakBtn" type="button" aria-pressed="false">Красться<small>Shift</small></button>
-    <button class="btn" id="lureBtn" type="button">Снеговик<small>E</small></button>
+    <button class="btn only-stealth" id="sneakBtn" type="button" aria-pressed="false">Красться<small>Shift</small></button>
+    <button class="btn felt" id="lureBtn" type="button">Снеговик<small>E</small></button>
   </div>
 
-  <div class="ov hero menu" id="ovStart">
+  <div class="ov menu" id="ovStart">
     <div class="bgimg" id="sBg"><video id="sVid" muted loop playsinline autoplay preload="auto"></video></div>
-    <div class="menuGrid">
-      <div class="heroIn">
-        <p class="k">Рождественский геймдев-хакатон · Terricon Valley</p>
+    <header class="mTop">
+      <div class="brand">
         <h1 class="logo">Следы на снегу</h1>
-        <p class="sub">Ночь Щелкунчика</p>
-        <div class="sel">
-          <p class="k" id="sK">Уровень 1 из 2</p>
-          <h3 id="sTitle">Ночь в доме</h3>
-          <p id="sText"></p>
-        </div>
-        <div class="menuBtns">
-          <button class="big" id="playBtn" type="button">Играть</button>
-          <button class="btn" id="menuSound" type="button">Звук: вкл</button>
-        </div>
-        <ul class="feats"><li><b>Тема</b>Щелкунчик и Мышиный король</li><li><b>Твист</b>Всё решает снег</li></ul>
+        <p class="sub"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#horn"/></svg>Рождественская ночь в Караганде</p>
       </div>
-      <aside class="panel" aria-label="Меню">
-        <div class="tabs" role="tablist">
-          <button type="button" data-t="levels" class="on">Уровни</button>
-          <button type="button" data-t="how">Как играть</button>
-          <button type="button" data-t="records">Рекорды</button>
-          <button type="button" data-t="about">Об игре</button>
-        </div>
-        <div class="panelBody" id="panelBody"></div>
-      </aside>
+      <nav class="mLinks" aria-label="Разделы">
+        <button type="button" data-t="how">Как играть</button>
+        <button type="button" data-t="records">Рекорды</button>
+        <button type="button" data-t="about">Об игре</button>
+        <button type="button" id="menuSound">Звук: вкл</button>
+      </nav>
+    </header>
+    <div class="mBottom">
+      <div class="tickets" id="tickets" aria-label="Уровни"></div>
+      <button class="big felt" id="playBtn" type="button">Играть</button>
     </div>
-    <footer class="credits">Караганда · зима · 2026 &nbsp;·&nbsp; управление: WASD / стрелки, Shift — красться, E — снеговик, Esc — пауза</footer>
+    <aside class="drawer" id="drawer" hidden aria-labelledby="drawerTitle">
+      <div class="drawerHead"><h2 id="drawerTitle">Как играть</h2><button class="btn" id="drawerX" type="button">Закрыть</button></div>
+      <div class="drawerBody" id="drawerBody"></div>
+    </aside>
   </div>
 
-  <div class="ov how" id="ovHow" hidden>
-    <div class="howCard">
-      <h2 id="howTitle">Как играть</h2>
-      <ul class="howList" id="howList"></ul>
-      <button class="big" id="howBtn" type="button">Понятно, в путь</button>
+  <div class="ov load" id="ovLoad" hidden>
+    <div class="bgimg" id="lBg"></div>
+    <div class="loadIn">
+      <p class="chap" id="lChap">Глава 1</p>
+      <h2 id="lTitle">Ночь в доме</h2>
+      <p class="story" id="lStory"></p>
+      <ul class="howList" id="lTips"></ul>
+      <div class="loadRow">
+        <div class="steps" id="lSteps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <button class="big felt" id="lGo" type="button" disabled>Готовлю уровень…</button>
+        <span class="lHint" id="lHint" hidden>или Enter</span>
+      </div>
     </div>
   </div>
 
-  <div class="ov how" id="ovPause" hidden>
-    <div class="card pauseCard">
+  <div class="ov dim" id="ovPause" hidden>
+    <div class="card">
       <h2>Пауза</h2>
       <p>Мыши замерли. Ночь подождёт.</p>
       <div class="pauseBtns">
-        <button class="big" id="resumeBtn" type="button">Продолжить</button>
+        <button class="big felt" id="resumeBtn" type="button">Продолжить</button>
         <button class="btn" id="restartBtn" type="button">Начать уровень заново</button>
         <button class="btn" id="toMenuBtn" type="button">Выйти в меню</button>
       </div>
     </div>
   </div>
 
-  <div class="ov hero end" id="ovEnd" hidden>
+  <div class="ov end" id="ovEnd" hidden>
     <div class="bgimg" id="eBg"></div>
     <div class="card">
-      <p class="k" id="eK">Уровень 1 из 2</p>
+      <p class="chap" id="eK">Глава 1</p>
       <h2 id="eTitle">Армия проснулась</h2>
       <p class="stars" id="eStars">★★★</p>
-      <div class="stats"><div>Время<b id="eTime">0:00</b></div><div><span id="eSeenL">Замечен</span><b id="eSeen">0</b></div><div>Рекорд<b id="eBest">—</b></div></div>
+      <div class="stats">
+        <div>Время<b id="eTime">0:00</b></div>
+        <div><span id="eSeenL">Замечен</span><b id="eSeen">0</b></div>
+        <div>Находки<b id="eEgg">0</b></div>
+        <div>Рекорд<b id="eBest">—</b></div>
+      </div>
       <p id="eText"></p>
-      <button class="big" id="againBtn" type="button">Заново</button>
+      <div class="endBtns">
+        <button class="big felt" id="againBtn" type="button">Заново</button>
+        <button class="btn" id="endMenuBtn" type="button">В меню</button>
+      </div>
     </div>
   </div>
 </main>
