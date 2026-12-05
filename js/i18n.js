@@ -438,11 +438,11 @@ const X4={ru:{mobNote:'Игра оптимизирована под компью
 for(const l in X4)merge(D[l],X4[l]);
 /* музыка: студийные треки из Gemini по умолчанию и плеер в настройках */
 const X5={ru:{set:{orig:'Студийная (Gemini)',mix:'Вперемешку с колядками',carols:'Только колядки',musNote:'По умолчанию играют студийные треки, сделанные в Gemini. Колядки синтезированы скриптом из репозитория.',listen:'Послушать треки',tagG:'Gemini',tagS:'синтез'},
-  trk:{menu:'Главная тема',story:'История',stealth:'Тихие шаги',chase:'Погоня',blizzard:'Метель',boss:'Мышиный король',win:'Победа и титры',lose:'Рассвет',pause:'Колыбельная паузы',night_bells:'Ночные колокольчики',sneak_carol:'Колядка на цыпочках',jingle_minor:'Бубенцы в миноре'}},
+  trk:{menu:'Главная тема',story:'История',stealth:'Тихие шаги',stealth_2:'Двор шахты',stealth_3:'Ледовый городок',chase:'Погоня',blizzard:'Метель',boss:'Мышиный король',win:'Победа и титры',lose:'Рассвет',pause:'Колыбельная паузы',night_bells:'Ночные колокольчики',sneak_carol:'Колядка на цыпочках',jingle_minor:'Бубенцы в миноре'}},
  kk:{set:{orig:'Студиялық (Gemini)',mix:'Колядкалармен аралас',carols:'Тек колядкалар',musNote:'Әдепкіде Gemini-де жасалған студиялық тректер ойнайды. Колядкалар репозиторийдегі скриптпен синтезделген.',listen:'Тректерді тыңдау',tagG:'Gemini',tagS:'синтез'},
-  trk:{menu:'Басты әуен',story:'Хикая',stealth:'Ақырын қадам',chase:'Қуғын',blizzard:'Боран',boss:'Тышқан патша',win:'Жеңіс пен титрлер',lose:'Таң',pause:'Үзіліс бесікжыры',night_bells:'Түнгі қоңыраулар',sneak_carol:'Аяқ ұшымен колядка',jingle_minor:'Минордағы қоңыраулар'}},
+  trk:{menu:'Басты әуен',story:'Хикая',stealth:'Ақырын қадам',stealth_2:'Шахта ауласы',stealth_3:'Мұз қалашығы',chase:'Қуғын',blizzard:'Боран',boss:'Тышқан патша',win:'Жеңіс пен титрлер',lose:'Таң',pause:'Үзіліс бесікжыры',night_bells:'Түнгі қоңыраулар',sneak_carol:'Аяқ ұшымен колядка',jingle_minor:'Минордағы қоңыраулар'}},
  en:{set:{orig:'Studio (Gemini)',mix:'Mixed with carols',carols:'Carols only',musNote:'By default the game plays studio tracks made in Gemini. The carols are synthesized by a script in the repo.',listen:'Listen to the tracks',tagG:'Gemini',tagS:'synth'},
-  trk:{menu:'Main theme',story:'The story',stealth:'Quiet steps',chase:'The chase',blizzard:'Blizzard',boss:'The Mouse King',win:'Victory & credits',lose:'Dawn',pause:'Pause lullaby',night_bells:'Night bells',sneak_carol:'Tiptoe carol',jingle_minor:'Minor jingle'}}};
+  trk:{menu:'Main theme',story:'The story',stealth:'Quiet steps',stealth_2:'Mine yard',stealth_3:'Ice town',chase:'The chase',blizzard:'Blizzard',boss:'The Mouse King',win:'Victory & credits',lose:'Dawn',pause:'Pause lullaby',night_bells:'Night bells',sneak_carol:'Tiptoe carol',jingle_minor:'Minor jingle'}}};
 for(const l in X5)merge(D[l],X5[l]);
 let lang='ru';
 try{const s=localStorage.getItem('st_lang');if(s&&D[s])lang=s;else{const n=(navigator.language||'ru').slice(0,2);lang=n==='kk'?'kk':n==='en'?'en':'ru'}}catch(e){}

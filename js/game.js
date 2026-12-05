@@ -1147,8 +1147,8 @@ const sfx={ac:null,out:null,on:true,
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fr||1000;g.gain.value=v;s.connect(f);f.connect(g);g.connect(this.out);s.start()}};
 
 let last=performance.now(),acc=0,musT=0,note=0;
-const STEALTH=['stealth','night_bells','sneak_carol','jingle_minor'];let curSt='stealth',stIdx=-1;
-const STSET={mix:STEALTH,orig:['stealth'],carols:['night_bells','sneak_carol','jingle_minor']};
+const STEALTH=['stealth','stealth_2','stealth_3','night_bells','sneak_carol','jingle_minor'];let curSt='stealth',stIdx=-1;
+const STSET={mix:STEALTH,orig:['stealth','stealth_2','stealth_3'],carols:['night_bells','sneak_carol','jingle_minor']};
 const MUS={};['menu','chase','blizzard','win','lose','boss','story','pause'].concat(STEALTH).forEach(k=>{const a=new Audio('assets/audio/'+k+'.mp3');a.preload=(STEALTH.includes(k)&&k!=='stealth')||k==='pause'?'metadata':'auto';a.loop=['menu','chase','boss','story','pause'].includes(k);a.volume=0;a.addEventListener('error',()=>{a.bad=true});
  if(STEALTH.includes(k))a.addEventListener('ended',()=>{if(state==='play'&&L.stealth&&k===curSt)nextStealth(true)});MUS[k]=a});
 function nextStealth(play){let av=(STSET[SET.mus]||STEALTH).filter(k=>!MUS[k].bad);if(!av.length)av=STEALTH.filter(k=>!MUS[k].bad);if(!av.length){curSt='stealth';return}stIdx=(stIdx+1)%av.length;curSt=av[stIdx];if(play)playM(curSt,mice.some(m=>m.state==='chase')?0.08:0.45)}
@@ -1203,7 +1203,7 @@ function setHTML(){const seg=(k,opts)=>'<div class="seg" role="group">'+opts.map
   '<label class="tog"><input type="checkbox" data-set="star"'+(SET.star&&all?' checked':'')+(all?'':' disabled')+'>'+tt('set.star')+'</label>'+(all?'':'<p class="setNote">'+tt('set.starLock')+'</p>')+
   '<h4>'+tt('set.gfx')+'</h4>'+seg('gfx',['auto','high','low'])+'<p class="setNote">'+tt('set.gfxNote')+'</p><button class="btn setReset" type="button" id="setReload">'+tt('set.reload')+'</button></div>'}
 /* плеер в настройках: можно послушать любой трек игры */
-const TRK=[['menu',1],['story',1],['stealth',1],['chase',1],['blizzard',1],['boss',1],['win',1],['lose',1],['pause',0],['night_bells',0],['sneak_carol',0],['jingle_minor',0]];
+const TRK=[['menu',1],['story',1],['stealth',1],['stealth_2',1],['stealth_3',1],['chase',1],['blizzard',1],['boss',1],['win',1],['lose',1],['pause',0],['night_bells',0],['sneak_carol',0],['jingle_minor',0]];
 const PRV=new Audio();PRV.preload='none';let prvK=null,menuHeld=false;
 const mmss=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
 function trkHTML(){return '<div class="trkList">'+TRK.filter(q=>MUS[q[0]]).map(([k,g])=>{const on=prvK===k&&!PRV.paused;
