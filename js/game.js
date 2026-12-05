@@ -35,49 +35,31 @@ let OBS=HOUSE_OBS,WARM=HOUSE_WARM;
 const P0=[[-16,-5],[-4,-5],[-4,8.5],[-12,9.3],[-16.5,7.5],[-16.5,-1]],P1=[[4,-9],[15,-9],[15,-2],[4,-2]],P2=[[4,5],[13,5],[13,10.4],[4,10.4]];
 const Y0=[[7,-10.5],[18,-10.5],[18,-4.6],[7,-4.6]],Y1=[[8,6.6],[18.4,6.6],[18.4,11.3],[8,11.3]],Y2=[[-17.5,7.5],[-4.8,7.5],[-4.8,11.2],[-17.5,11.2]],Y3=[[-8,-7.5],[-1,-7.5],[-1,1.2],[-8,1.2]];
 const LEVELS=[
- {id:'wake',map:'house',chap:'Глава 1',title:'Ночь в доме',bg:'start',dawn:240,music:'stealth',stealth:true,ice:[[16.5,-7,2.4,1.6]],
-  sold:[[-18.3,-10.8],[18.8,-1.2],[18.8,11.6]],paths:[P0,P1,P2],start:[-2,10.5],goal:'Разбуди солдатиков',goalL:'Солдатики',
-  menu:'Гостиная, кухня и детская. Разбуди трёх солдатиков до рассвета.',
-  intro:'Мышиный король готовит набег. Прокрадись через гостиную, кухню и детскую и разбуди трёх оловянных солдатиков. Каждый шаг оставляет след на снегу, а мыши идут по следам.'},
- {id:'yard',map:'yard',chap:'Глава 2',title:'Двор на Ерубаева',bg:'yard',dawn:270,music:'stealth',stealth:true,
-  ice:[[-10.5,-3.8,2,1.3],[11,1.4,2.2,1.3],[-11.5,9.2,2,1.2],[2.5,8.8,1.8,1.2]],sold:[],paths:[Y0,Y1,Y2,Y3],start:Y.start,
-  gifts:[[16,-11.9],[16,11.9],[-18.8,11.8],[2,-1.8]],goal:'Верни подарки в сани',goalL:'Подарки',
-  menu:'Мыши утащили подарки во двор. Верни их в сани у подъезда.',
-  intro:'Пока Щелкунчик будил армию, мыши вынесли подарки из-под ёлки во двор. Найди четыре подарка и отнеси их в сани у подъезда. С подарком в руках идёшь медленнее, а следы глубже и держатся дольше.'},
- {id:'king',map:'house',chap:'Финал',title:'Мышиный король',bg:'boss',dawn:210,music:'boss',ice:[],trench:[[-12.5,-3.5],[6.5,-6.5],[9.5,8]],
-  sold:[[-3.2,10.5],[-4.4,10.5],[-5.6,10.5]],paths:[],king:[-16.5,11],start:[-2,10.5],goal:'Сбей три короны',goalL:'Короны короля',
-  menu:'Король идёт по следам армии. Устрой засаду в снежных окопах.',
-  intro:'Король вышел на охоту, армия идёт за тобой по следам. Проведи её мимо снежных окопов: последний солдатик спрыгнет в окоп, а когда король подойдёт, закидает его снежками. Сбей три короны.'}];
-const HOW=[
- [['Иди','WASD или стрелки. На телефоне тяни пальцем по полю.','walk'],['Следы выдают','На снегу остаются следы. Мышь, увидевшая след, пойдёт по нему к тебе.','prints'],
-  ['Обрывай след','На льду следов нет, у батареи они тают. Метель раз в 25 секунд заметает всё.','ice'],['Не попадайся','Жёлтый конус — взгляд мыши. Красться: Shift. Снеговик-приманка: E.','eye']],
- [['Подарок в руки','Подойди к подарку под золотым лучом, Щелкунчик возьмёт его. Неси к саням у подъезда.','gift'],['Глубокие следы','С подарком следы крупнее и держатся 40 секунд. Мыши найдут их быстрее.','prints'],
-  ['Лужи и костёр','На замёрзших лужах следов нет, у костра они тают. Метель заметает всё.','ice'],['Обходи взгляды','Жёлтый конус — взгляд мыши. Красться: Shift. Снеговик-приманка: E.','eye']],
- [['Армия за тобой','Солдатики идут цепочкой по твоим следам. Король идёт за ними.','prints'],['Окоп','Пройди через золотой круг: последний солдатик спрыгнет в окоп.','trench'],
-  ['Засада','Король подойдёт к окопу — солдатик собьёт с него корону снежком, но сам выбудет из строя.','eye'],['Три короны','Сбей три короны. Отставшего солдатика король утащит в плен.','walk']]];
+ {id:'wake',map:'house',bg:'start',dawn:240,music:'stealth',stealth:true,ice:[[16.5,-7,2.4,1.6]],sold:[[-18.3,-10.8],[18.8,-1.2],[18.8,11.6]],paths:[P0,P1,P2],start:[-2,10.5]},
+ {id:'yard',map:'yard',bg:'yard',dawn:270,music:'stealth',stealth:true,ice:[[-10.5,-3.8,2,1.3],[11,1.4,2.2,1.3],[-11.5,9.2,2,1.2],[2.5,8.8,1.8,1.2]],sold:[],paths:[Y0,Y1,Y2,Y3],start:Y.start,
+  gifts:[[16,-11.9],[16,11.9],[-18.8,11.8],[2,-1.8]]},
+ {id:'king',map:'house',bg:'boss',dawn:210,music:'boss',ice:[],trench:[[-12.5,-3.5],[6.5,-6.5],[9.5,8]],sold:[[-3.2,10.5],[-4.4,10.5],[-5.6,10.5]],paths:[],king:[-16.5,11],start:[-2,10.5]}];
+const tt=window.tr,LT=k=>tt('lv.'+L.id+'.'+k),LTi=(i,k)=>tt('lv.'+LEVELS[i].id+'.'+k),of=(a,b)=>tt('of',{a,b});
+const HOW_IC=[['walk','prints','ice','eye'],['gift','prints','ice','eye'],['prints','trench','eye','walk']];
 /* находки: отсылки к Караганде и Казахстану */
 const EGGS=[
- {id:'kilem',map:'house',x:-18.6,z:3.5,r:2.6,mk:[[-20.1,4.9,3.5]],t:'Ковёр на стене',d:'В карагандинских квартирах ковёр вешают на стену: и красиво, и от сквозняка спасает. Узор на нём — «қошқар мүйіз», бараньи рога.'},
- {id:'dombra',map:'house',x:-12.2,z:4.8,r:2.4,mk:[[-12,2.6,5]],t:'Домбра',d:'Две струны — и в комнате звучит вся степь. Её оставили у дивана после семейного вечера.'},
- {id:'shai',map:'house',x:11,z:-5.5,r:3,mk:[[11,2.6,-5.5]],t:'Чай с баурсаками',d:'Пиалы налиты наполовину: так чай не остывает, а хозяйка подливает гостю снова и снова.'},
- {id:'kaska',map:'house',x:5.8,z:1.8,r:2.4,mk:[[6,2.6,1.4]],t:'Каска шахтёра',d:'Караганда стоит на угле. Папа вернулся со смены и оставил каску с фонарём. Фонарь на кивере Щелкунчика — отсюда.'},
- {id:'terr',map:'house',x:-9,z:-11,r:2.2,alt:[9.5,-10.4],mk:[[-9,3.4,-12.1],[9.5,3.4,-12.1]],t:'Терриконы за окном',d:'Тёмные горы на горизонте — терриконы, отвалы породы из шахт. Символ Караганды, отсюда и название Terricon Valley.'},
- {id:'gorka',map:'yard',x:2,z:-5.2,r:3.3,mk:[[2,3.8,-5.2]],t:'Горка-террикон',d:'Дети слепили горку в форме террикона и залили её водой. Зимой это главное место во дворе.'},
- {id:'vagon',map:'yard',x:-7,z:5,r:3.4,mk:[[-7,2.6,5]],t:'Вагонетка с углём',d:'В такой вагонетке уголь ехал из забоя наверх. Теперь она стоит во дворе как памятник шахтёрам.'},
- {id:'tymak',map:'yard',x:12,z:-3,r:2.3,mk:[[12,3,-3]],t:'Снеговик в тымаке',d:'Тымақ — казахская меховая шапка с ушами. В карагандинский мороз в ней тепло даже снеговику.'},
- {id:'erub',map:'yard',x:-11,z:-10.8,r:2.4,mk:[[-11.4,3.1,-12.6]],t:'Улица Ерубаева',d:'Ерубаева — одна из главных улиц старой Караганды. «Көшесі» на табличке по-казахски значит «улица».'}];
+ {id:'kilem',map:'house',x:-18.6,z:3.5,r:2.6,mk:[[-20.1,4.9,3.5]]},{id:'dombra',map:'house',x:-12.2,z:4.8,r:2.4,mk:[[-12,2.6,5]]},
+ {id:'shai',map:'house',x:11,z:-5.5,r:3,mk:[[11,2.6,-5.5]]},{id:'kaska',map:'house',x:5.8,z:1.8,r:2.4,mk:[[6,2.6,1.4]]},
+ {id:'terr',map:'house',x:-9,z:-11,r:2.2,alt:[9.5,-10.4],mk:[[-9,3.4,-12.1],[9.5,3.4,-12.1]]},
+ {id:'gorka',map:'yard',x:2,z:-5.2,r:3.3,mk:[[2,3.8,-5.2]]},{id:'vagon',map:'yard',x:-7,z:5,r:3.4,mk:[[-7,2.6,5]]},
+ {id:'tymak',map:'yard',x:12,z:-3,r:2.3,mk:[[12,3,-3]]},{id:'erub',map:'yard',x:-11,z:-10.8,r:2.4,mk:[[-11.4,3.1,-12.6]]}];
 let LV=0,L=LEVELS[0],iceList=[],king=null,crumbs=[],balls=[],pops=[],bursts=[],trenches=[],gifts=[],delivered=0;
 let eggFound={};try{eggFound=JSON.parse(localStorage.getItem('st_eggs'))||{}}catch(e){}
 
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const LOWQ=matchMedia('(pointer:coarse)').matches;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,LOWQ?1.5:2));
 renderer.shadowMap.enabled=true;renderer.outputEncoding=THREE.sRGBEncoding;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x070d24);
 const cam=new THREE.PerspectiveCamera(42,1,0.1,200);
 const camDir=new THREE.Vector3(0,18,12).normalize();let camDist=24;const camT=new THREE.Vector3(0,0,0);
 scene.add(new THREE.HemisphereLight(0xc4d4ff,0x2a2050,0.85));
 const moon=new THREE.DirectionalLight(0xd6e2ff,0.85);moon.position.set(-8,22,-12);moon.castShadow=true;
-moon.shadow.mapSize.set(2048,2048);Object.assign(moon.shadow.camera,{left:-23,right:23,top:16,bottom:-16,near:1,far:70});scene.add(moon);
+moon.shadow.mapSize.set(LOWQ?1024:2048,LOWQ?1024:2048);Object.assign(moon.shadow.camera,{left:-23,right:23,top:16,bottom:-16,near:1,far:70});scene.add(moon);
 const houseG=new THREE.Group(),yardG=new THREE.Group();scene.add(houseG,yardG);yardG.visible=false;
 
 const mat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.75},o||{}));
@@ -416,7 +398,7 @@ const soldiers=[0,1,2].map(()=>{const s=soldierMesh();scene.add(s.g);
 
 let keys={},sneakT=false;const sneaking=()=>!!(keys.ShiftLeft||keys.ShiftRight||sneakT);
 let state='menu',drag=null,clock=0,p,mice=[],lures=[],seq=0,stepAcc=0,crumbAcc=0,side=1,timeLeft=0,metelNext=30,metel=0,
- lureN=2,spotted=0,hintT=0,warned=false,done={},ended=false,tPlay=0,lastSeen=false,shakeT=0,shakeD=1,shakeA=0,caughtT=0,caughtWhy='',eggT=0;
+ lureN=2,spotted=0,hintT=0,camFly=0,camZoom=0,outroWin=false,warned=false,done={},ended=false,tPlay=0,lastSeen=false,shakeT=0,shakeD=1,shakeA=0,caughtT=0,caughtWhy='',eggT=0;
 
 function hint(t,sec){const h=$('hint');h.textContent=t;h.classList.add('show');hintT=sec||5}
 function once(k,t,sec){if(done[k])return;done[k]=1;hint(t,sec)}
@@ -464,7 +446,7 @@ function reset(){mice.forEach(m=>scene.remove(m.g));lures.forEach(l=>scene.remov
  bursts.forEach(b=>scene.remove(b.m));shocks.forEach(b=>scene.remove(b.m));trenches.forEach(t=>scene.remove(t.g));
  mice=[];lures=[];balls=[];pops=[];bursts=[];trenches=[];king=null;crumbs=[];L=LEVELS[LV];setMap(L.map);buildIce();buildGifts();delivered=0;
  p={x:L.start[0],z:L.start[1],vx:0,vz:0,h:Math.PI,carry:null};PR.forEach(q=>{q.born=-99;q.seq=-1});seq=0;stepAcc=0;crumbAcc=0;timeLeft=L.dawn;metelNext=30;metel=0;lureN=2;spotted=0;
- warned=false;done={};ended=false;tPlay=0;clock=0;sneakT=false;shakeT=0;eggT=0;$('eggCard').classList.remove('show');$('flash').classList.remove('on');lastSeen=false;$('sneakBtn').classList.remove('on');heroG.rotation.z=0;
+ warned=false;done={};ended=false;tPlay=0;clock=0;sneakT=false;shakeT=0;camZoom=0;camFly=0;eggT=0;$('eggCard').classList.remove('show');$('flash').classList.remove('on');lastSeen=false;$('sneakBtn').classList.remove('on');heroG.rotation.z=0;
  for(let i=0;i<15;i++)crumbs.push({x:p.x-5.6+i*0.4,z:p.z});
  soldiers.forEach((s,i)=>{const q=L.sold[i];s.g.visible=!!q;s.cheer=0;s.yo=s.yT=0;s.fade=1;s.st='follow';s.tr=null;s.moving=false;if(!q)return;
   s.x=q[0];s.z=q[1];s.h=Math.PI/2;s.g.position.set(q[0],0,q[1]);s.g.rotation.y=0;s.p=0;s.lp=-1;
@@ -474,7 +456,7 @@ function reset(){mice.forEach(m=>scene.remove(m.g));lures.forEach(l=>scene.remov
  if(L.king)king=makeKing(L.king[0],L.king[1]);
  if(L.trench)trenches=L.trench.map(q=>makeTrench(q[0],q[1]));
  document.body.dataset.lv=L.id;
- $('hGoalL').textContent=L.goalL;$('goal').textContent=L.goal;updateHud();updateCam(0,true)}
+ applyLevelText();updateHud();updateCam(0,true)}
 const iceGeo=new THREE.CircleGeometry(1,48);
 const iceTex=canvasTex(512,512,(g,w,h)=>{const r=w/2,gr=g.createRadialGradient(r,r,0,r,r,r);
  gr.addColorStop(0,'#eafaff');gr.addColorStop(0.55,'#a9dcf5');gr.addColorStop(0.86,'#86c4ea');gr.addColorStop(0.93,'#ffffff');gr.addColorStop(1,'rgba(255,255,255,0)');
@@ -486,10 +468,8 @@ const iceTex=canvasTex(512,512,(g,w,h)=>{const r=w/2,gr=g.createRadialGradient(r
 function buildIce(){for(const i of iceList)scene.remove(i.m);
  iceList=L.ice.map(d=>{const m=mesh(iceGeo,mat(0xffffff,{map:iceTex,roughness:0.12,metalness:0.25,transparent:true,emissive:0x1a3a5a,emissiveIntensity:0.25}),d[0],0.015,d[1],false);
   m.rotation.x=-Math.PI/2;m.scale.set(d[2],d[3],1);m.receiveShadow=true;scene.add(m);return{x:d[0],z:d[1],rx:d[2],rz:d[3],m}})}
-function startLevel(i,skipReset){LV=i;if(!skipReset)reset();state='play';stopAll();playM(L.music,0.45);if(L.stealth)playM('chase',0);cv.focus();last=performance.now();
- hint(L.id==='wake'?'Разбуди трёх солдатиков: они спят в гостиной, на кухне и в детской. Встань рядом и подожди секунду.':
-  L.id==='yard'?'Подарки светятся золотыми лучами. Возьми подарок и отнеси в сани у подъезда — они рядом, слева.':
-  'Армия встала за тобой. Король сейчас проснётся — веди всех через золотой круг окопа.',6)}
+function startLevel(i,skipReset,fly){LV=i;if(!skipReset)reset();state='play';camFly=fly?1:0;updateCam(0,true);stopAll();playM(L.music,0.45);if(L.stealth)playM('chase',0);cv.focus();last=performance.now();
+ hint(tt('h.start_'+L.id),6)}
 
 const iceAt=(x,z)=>iceList.find(i=>((x-i.x)/i.rx)**2+((z-i.z)/i.rz)**2<1)||null;
 const inWarm=(x,z)=>Math.hypot(x-WARM.x,z-WARM.z)<WARM.r;
@@ -513,14 +493,14 @@ function placeLure(){if(state!=='play'||lureN<=0)return;lureN--;$('lureBtn').cla
  const s={x:p.x-Math.sin(p.h)*0.9,z:p.z-Math.cos(p.h)*0.9,vx:0,vz:0,life:14,g:snowman(),sc:0};collide(s,0.5);s.g.position.set(s.x,0,s.z);scene.add(s.g);lures.push(s);
  for(const m of mice)if(m.state!=='chase'&&Math.hypot(m.x-s.x,m.z-s.z)<9){m.state='lure';m.lure=s;m.t=3}
  if(king&&king.state==='chase'&&Math.hypot(king.x-s.x,king.z-s.z)<9){king.state='lure';king.lure=s;king.t=3}
- sfx.tone(520,0.15,'triangle',0.12,780);hint(L.id==='king'?'Снеговик задержит короля на пару секунд.':'Снеговик готов. Мыши поблизости пойдут его проверять.',3)}
+ sfx.tone(520,0.15,'triangle',0.12,780);hint(tt(L.id==='king'?'h.lureKing':'h.lure'),3)}
 function popCrown(x,z){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:crownTex,depthTest:false,transparent:true}));sp.scale.set(1.1,1.1,1);sp.position.set(x,3.2,z);scene.add(sp);pops.push({m:sp,t:0})}
 function caught(why,x,z){if(state!=='play')return;state='caught';caughtT=1.1;caughtWhy=why;burst((p.x+x)/2,1.1,(p.z+z)/2,0xffffff,46,5);burst(p.x,1.4,p.z,0xffd36b,16,4);shock(p.x,p.z,0xff6a5a);
  shake(0.55,0.6);$('flash').classList.add('on');sfx.noise(0.35,0.3,900);sfx.tone(300,0.5,'sawtooth',0.14,90)}
 function findEgg(e){eggFound[e.id]=1;try{localStorage.setItem('st_eggs',JSON.stringify(eggFound))}catch(err){}
  for(const m of eggMarks)if(m.e===e){m.s.visible=false;burst(m.s.position.x,m.s.position.y,m.s.position.z,0xf2c14e,24,3)}
  const all=eggsOn(L.map),n=all.filter(q=>eggFound[q.id]).length;
- $('eggK').textContent='Находка '+n+' из '+all.length;$('eggT').textContent=e.t;$('eggX').textContent=e.d;const c=$('eggCard');c.classList.remove('show');void c.offsetWidth;c.classList.add('show');eggT=7.5;
+ const et=tt('egg.'+e.id);$('eggK').textContent=tt('find',{n,m:all.length});$('eggT').textContent=et[0];$('eggX').textContent=et[1];const c=$('eggCard');c.classList.remove('show');void c.offsetWidth;c.classList.add('show');eggT=7.5;
  [784,988,1175].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.22,'sine',0.09),i*90));updateHud()}
 function kingRecover(k){k.state='chase';let bi=crumbs.length-1,bd=1e9;for(let i=0;i<crumbs.length;i++){const d=Math.hypot(crumbs[i].x-k.x,crumbs[i].z-k.z);if(d<bd&&!blocked(k.x,k.z,crumbs[i].x,crumbs[i].z)){bd=d;bi=i}}k.ci=bi}
 
@@ -534,17 +514,17 @@ function update(dt){
  if(ic&&il<0.1){p.vx*=0.995;p.vz*=0.995}
  p.x+=p.vx*dt;p.z+=p.vz*dt;collide(p,0.5);
  const spd=Math.hypot(p.vx,p.vz);if(spd>0.4)turn(p,Math.atan2(p.vx,p.vz),18,dt);
- if(L.stealth&&ic)once('ice','Лёд: следов не остаётся, но тебя заносит. Так можно оборвать след.',4);
- if(L.stealth&&inWarm(p.x,p.z))once('warm',yard?'Костёр: здесь следы тают за секунду.':'Батарея: здесь следы тают за секунду.',4);
+ if(L.stealth&&ic)once('ice',tt('h.ice'),4);
+ if(L.stealth&&inWarm(p.x,p.z))once('warm',tt(yard?'h.warm_yard':'h.warm_house'),4);
  if(spd>0.3){crumbAcc+=spd*dt;if(crumbAcc>0.4){crumbAcc=0;crumbs.push({x:p.x,z:p.z});if(crumbs.length>500){crumbs.shift();if(king)king.ci=Math.max(0,king.ci-1)}}}
  if(!ic&&spd>0.5){stepAcc+=spd*dt;if(stepAcc>0.55){stepAcc=0;side=-side;const q=PR[seq%MAXP];
   q.x=p.x+Math.cos(p.h)*0.14*side;q.z=p.z-Math.sin(p.h)*0.14*side;q.h=p.h;q.born=clock;q.life=inWarm(p.x,p.z)?1.2:p.carry?40:sn?9:28;q.k=p.carry?1.35:sn?0.65:1;q.seq=seq++;
   sfx.noise(0.05,0.035,1800);
-  if(L.id==='wake'&&seq===8)hint('Видишь? За тобой остаются следы. Мыши идут по следам, а не только смотрят.',5);
-  if(L.stealth&&seq===40)once('sneak','Зажми Shift или кнопку «Красться»: медленнее, зато следы мельче и тают за 9 секунд.',6)}}
+  if(L.id==='wake'&&seq===8)hint(tt('h.prints'),5);
+  if(L.stealth&&seq===40)once('sneak',tt('h.sneak'),6)}}
 
  if(L.stealth){
-  metelNext-=dt;if(metelNext<4&&!warned){warned=true;hint('Метель через 3 секунды: заметёт все следы и ослепит мышей.',3)}
+  metelNext-=dt;if(metelNext<4&&!warned){warned=true;hint(tt('h.metel'),3)}
   if(metelNext<=0){metel=3;metelNext=25;warned=false;PR.forEach(q=>q.seq=-1);if(!playM('blizzard',0.6))sfx.noise(2.2,0.18,700);
    for(const m of mice)if(m.state==='track'){m.state='lost';m.t=2}}
   metel=Math.max(0,metel-dt)}
@@ -552,103 +532,110 @@ function update(dt){
  let seen=false;
  for(const m of mice){
   const v=sees(m,p.x,p.z,rng);
-  if(v){if(m.state!=='chase'){m.state='chase';spotted++;sfx.tone(440,0.18,'square',0.15,880);once('seen','Тебя заметили! Мышь бежит к тебе — убегай: ты быстрее. Сверни на лёд, чтобы она потеряла след.',5)}
+  if(v){if(m.state!=='chase'){m.state='chase';spotted++;sfx.tone(440,0.18,'square',0.15,880);once('seen',tt('h.seen'),5)}
    m.lx=p.x;m.lz=p.z;m.lost=0;seen=true}
   if(m.state==='patrol'){const w=m.path[m.wi];if(go(m,w[0],w[1],SP.patrol,dt)<0.3)m.wi=(m.wi+1)%m.path.length;
    m.scan-=dt;if(m.scan<=0){m.scan=0.15;const q=findPr(m,rng);if(q){m.state='track';m.cur=q.seq;sfx.tone(180,0.3,'triangle',0.12,240);
-    once('track','Мышь нашла твой след и идёт по нему! Сверни на лёд или к '+(yard?'костру':'батарее')+', чтобы оборвать след.',5)}}}
+    once('track',tt(yard?'h.track_yard':'h.track_house'),5)}}}
   else if(m.state==='track'){const q=prBySeq(m.cur);if(!q){m.state='lost';m.t=2}
    else if(go(m,q.x,q.z,SP.track,dt)<0.35){const n=nextPr(q);if(n)m.cur=n.seq;else{m.state='lost';m.t=2}}}
   else if(m.state==='chase'){if(!v)m.lost+=dt;const d=go(m,m.lx,m.lz,SP.chase*(p.carry?0.92:1),dt);if(!v&&(d<0.4||m.lost>3)){m.state='lost';m.t=2}}
   else if(m.state==='lure'){const s=m.lure;if(!s||s.life<=0){m.state='lost';m.t=1}else if(go(m,s.x,s.z,SP.track,dt)<1.3){m.t-=dt;turn(m,m.h+1,2,dt);if(m.t<=0)m.state='patrol'}}
   else if(m.state==='lost'){m.t-=dt;m.h+=dt*2.6;if(m.t<=0)m.state='patrol'}
-  if(Math.hypot(m.x-p.x,m.z-p.z)<0.72)return caught('Мышь схватила Щелкунчика. Обходи конусы обзора сзади.',m.x,m.z)}
+  if(Math.hypot(m.x-p.x,m.z-p.z)<0.72)return caught(tt('why.mouse'),m.x,m.z)}
  if(seen&&!lastSeen)$('flash').classList.add('on');if(!seen&&lastSeen)$('flash').classList.remove('on');lastSeen=seen;
 
  for(const e of eggsOn(L.map))if(!eggFound[e.id]&&(Math.hypot(e.x-p.x,e.z-p.z)<e.r||(e.alt&&Math.hypot(e.alt[0]-p.x,e.alt[1]-p.z)<1.9))){findEgg(e);break}
 
  if(yard){
   if(!p.carry){for(const g of gifts)if(g.st==='lie'&&Math.hypot(g.x-p.x,g.z-p.z)<1.15){g.st='carry';p.carry=g;g.beam.visible=false;g.ring.visible=false;sfx.tone(660,0.16,'triangle',0.12,990);
-    once('carry','Подарок у тебя! Неси к саням у подъезда. С ношей идёшь медленнее, а следы глубже.',5);break}}
+    once('carry',tt('h.carry'),5);break}}
   else if(Math.hypot(Y.sled[0]-p.x,Y.sled[1]-p.z)<2.4){const g=p.carry;p.carry=null;g.st='done';delivered++;
    const k=delivered-1;g.g.position.set(Y.sled[0]-0.55+(k%2)*1.1,0.62+Math.floor(k/2)*0.55,Y.sled[1]);g.g.rotation.set(0,k*0.7,0);
    burst(Y.sled[0],1.2,Y.sled[1],0xf2c14e,30,3.5);shock(Y.sled[0],Y.sled[1],0xf2c14e);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.2,'triangle',0.1),i*80));
-   if(delivered>=gifts.length)return finish(true);hint('Подарок в санях! Осталось '+(gifts.length-delivered)+'.',3)}}
+   if(delivered>=gifts.length)return finish(true);hint(tt('h.delivered',{n:gifts.length-delivered}),3)}}
 
  if(fin){
   const F=fol();F.forEach((s,i)=>{const idx=crumbs.length-1-(i+1)*3;if(idx<0)return;const c=crumbs[idx];const d=Math.hypot(c.x-s.x,c.z-s.z);
    s.moving=d>0.3;s.spd=Math.min(5,1+d*2.5);if(d>0.15)go(s,c.x,c.z,s.spd,dt)});
   for(const t of trenches){
    if(t.st==='empty'&&F.length&&Math.hypot(p.x-t.x,p.z-t.z)<1.7){const s=F[F.length-1];s.st='toTrench';s.tr=t;t.st='coming';t.s=s;
-    hint(F.length>1?'Солдатик прыгает в окоп! Веди короля сюда и не останавливайся.':'Последний солдатик в окопе. Веди короля к нему!',4)}
+    hint(tt(F.length>1?'h.trench':'h.trenchLast'),4)}
    else if(t.st==='coming'){const s=t.s;s.moving=true;s.spd=4.2;if(go(s,t.x,t.z,4.2,dt)<0.2){s.x=t.x;s.z=t.z;s.st='hide';s.moving=false;s.yT=-1.25;t.st='manned';t.ring.visible=false;t.flag.visible=true;
      burst(t.x,0.4,t.z,0xffffff,18,2.2);sfx.noise(0.2,0.12,1200)}}
    else if(t.st==='manned'&&king&&king.state==='chase'&&Math.hypot(king.x-t.x,king.z-t.z)<3.7){const s=t.s;t.st='fire';t.t=0;t.thrown=false;s.st='throw';s.yT=-0.3;
-    s.h=Math.atan2(king.x-s.x,king.z-s.z);soldierLook(s,'throw');king.state='startle';king.t=3;king.tr=t;sfx.tone(880,0.12,'square',0.1,660);hint('Засада! Солдатик целится в короля…',3)}
+    s.h=Math.atan2(king.x-s.x,king.z-s.z);soldierLook(s,'throw');king.state='startle';king.t=3;king.tr=t;sfx.tone(880,0.12,'square',0.1,660);hint(tt('h.ambush'),3)}
    else if(t.st==='fire'){t.t+=dt;const s=t.s;if(king)s.h=Math.atan2(king.x-s.x,king.z-s.z);
     if(!t.thrown&&t.t>1.05){t.thrown=true;const hx=s.x+Math.sin(s.h)*0.3,hz=s.z+Math.cos(s.h)*0.3;
      balls.push({sx:hx,sy:1.6,sz:hz,to:king,t:0,dur:0.38,hit:()=>kingHit(t)});sfx.noise(0.12,0.1,2200)}}}
   if(king){const k=king,ksp=SP.king+(3-k.crowns)*0.25;
-   if(k.state==='wait'){k.t-=dt;turn(k,Math.atan2(p.x-k.x,p.z-k.z),3,dt);if(k.t<=0){k.state='chase';k.ci=0;sfx.tone(140,0.6,'sawtooth',0.15,90);hint('Король идёт по следам армии! Веди всех через золотой круг окопа и не останавливайся.',5)}}
+   if(k.state==='wait'){k.t-=dt;turn(k,Math.atan2(p.x-k.x,p.z-k.z),3,dt);if(k.t<=0){k.state='chase';k.ci=0;sfx.tone(140,0.6,'sawtooth',0.15,90);hint(tt('h.kingWakes'),5)}}
    else if(k.state==='startle'){k.t-=dt;if(k.tr)turn(k,Math.atan2(k.tr.x-k.x,k.tr.z-k.z),4,dt);if(k.t<=0)kingRecover(k)}
    else if(k.state==='fall'){k.t-=dt;if(k.t<=0){if(k.crowns<=0)return finish(true);
      const t=k.tr;if(t&&t.s){const s=t.s;s.st='die';s.t=0;soldierLook(s,'fall');s.h=Math.atan2(k.x-s.x,k.z-s.z)+Math.PI;burst(s.x,0.8,s.z,0xffffff,40,4.5);shock(s.x,s.z,0xffffff);shake(0.3,0.35);
       sfx.noise(0.4,0.22,600);t.st='done';t.flag.visible=false;t.rim.scale.set(0.8,0.8,0.35);
-      const n=aliveArmy();hint(n?'Король разметал окоп, солдатик выбыл из строя. Корон осталось: '+k.crowns+'. Веди армию к следующему окопу!':'Король разметал последний окоп…',5)}
-     kingRecover(k);if(!aliveArmy())return finish(false,'Армия закончилась раньше, чем короны. Не давай королю ловить отставших.')}}
+      const n=aliveArmy();hint(n?tt('h.trenchDone',{n:k.crowns}):tt('h.trenchLastDone'),5)}
+     kingRecover(k);if(!aliveArmy())return finish(false,tt('why.army'))}}
    else if(k.state==='lure'){const s=k.lure;if(!s||s.life<=0)k.state='chase';else if(go(k,s.x,s.z,ksp,dt)<1.4){k.t-=dt;turn(k,k.h+1,3,dt);if(k.t<=0)k.state='chase'}}
    else{if(crumbs.length-k.ci>60){const j=crumbs.length-60;if(!blocked(k.x,k.z,crumbs[j].x,crumbs[j].z))k.ci=j}
     let tx=p.x,tz=p.z;if(k.ci<crumbs.length){tx=crumbs[k.ci].x;tz=crumbs[k.ci].z;if(Math.hypot(tx-k.x,tz-k.z)<0.5)k.ci++}
     go(k,tx,tz,ksp,dt)}
    if(k.state==='chase'){for(const s of soldiers)if((s.st==='follow'||s.st==='toTrench')&&Math.hypot(k.x-s.x,k.z-s.z)<0.95){
      if(s.tr&&s.tr.st==='coming'){s.tr.st='empty';s.tr.s=null}s.st='cap';s.g.visible=false;burst(s.x,1,s.z,0xb48cff,24,3);sfx.tone(300,0.5,'sawtooth',0.12,120);
-     const n=aliveArmy();if(!n)return finish(false,'Мышиный король утащил в плен всю армию. Не останавливайся, когда король близко.');
-     hint('Король утащил солдатика в плен! В армии осталось '+n+'. Не останавливайся!',4)}}
-   if((k.state==='chase'||k.state==='lure')&&Math.hypot(k.x-p.x,k.z-p.z)<1.05)return caught('Мышиный король догнал Щелкунчика. Держи дистанцию и веди его к окопам.',k.x,k.z)}}
+     const n=aliveArmy();if(!n)return finish(false,tt('why.capturedAll'));
+     hint(tt('h.captured',{n}),4)}}
+   if((k.state==='chase'||k.state==='lure')&&Math.hypot(k.x-p.x,k.z-p.z)<1.05)return caught(tt('why.king'),k.x,k.z)}}
  for(const b of balls){b.t+=dt;if(b.t>=b.dur&&!b.done){b.done=true;if(b.hit)b.hit()}}
 
  if(L.id==='wake')for(const s of soldiers){if(s.awake)continue;
   if(Math.hypot(s.x-p.x,s.z-p.z)<1.4)s.p+=dt/1.1;else s.p=Math.max(0,s.p-dt*0.8);
   if(s.p>=1){s.awake=true;s.ring.visible=false;s.prog.visible=false;s.zz.visible=false;soldierLook(s,'wake');burst(s.x,1.2,s.z,0xf2c14e,20,2.5);[523,659,784].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.25,'triangle',0.12),i*110));
    const n=soldiers.filter(x=>x.awake).length;
-   if(n===1){hint('Солдатик проснулся! Если мыши мешают, слепи снеговика-приманку: E или кнопка.',5);$('lureBtn').classList.add('pulse')}
-   else if(n<3)hint('Проснулись '+n+' из 3.',3)}}
+   if(n===1){hint(tt('h.woke1'),5);$('lureBtn').classList.add('pulse')}
+   else if(n<3)hint(tt('h.wokeN',{n}),3)}}
  if(L.id==='wake'&&soldiers.every(s=>s.awake))return finish(true);
  for(const l of lures)l.life-=dt;
  lures=lures.filter(l=>{if(l.life<=-0.6){scene.remove(l.g);return false}return true});
- timeLeft-=dt;if(timeLeft<=0)return finish(false,fin?'Наступил рассвет, и Мышиный король сбежал. Попробуй ещё раз.':yard?'Рассвело, а подарки так и остались у мышей.':'Наступил рассвет, а солдатики так и не проснулись.');
+ timeLeft-=dt;if(timeLeft<=0)return finish(false,tt('why.dawn_'+L.id));
  if(hintT<90){hintT-=dt;if(hintT<=0)$('hint').classList.remove('show')}
 }
 function kingHit(t){const k=king;if(!k)return;k.crowns--;k.state='fall';k.tr=t;burst(k.x,2.2,k.z,0xffffff,60,5.5);burst(k.x,3,k.z,0xf2c14e,14,3);shock(k.x,k.z,0xffffff);shake(0.6,0.55);flashHit();popCrown(k.x,k.z);
  sfx.noise(0.3,0.25,1400);sfx.tone(1200,0.2,'square',0.12,600);
  if(k.pr&&k.pr.b){oneShot(k.pr.b,2.4,THREE.LoopPingPong);k.t=2*k.pr.b.d/2.4+0.2}else k.t=2.2;
- hint(k.crowns>0?'Попадание! Король рухнул в снег и потерял корону. Осталось '+k.crowns+'.':'Последняя корона! Король повержен!',4)}
+ hint(k.crowns>0?tt('h.hit',{n:k.crowns}):tt('h.hitLast'),4)}
 
 function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function getRecord(id){try{return JSON.parse(localStorage.getItem('st_rec_'+id))||{}}catch(e){return{}}}
 function saveRecord(id,t,st){const r=getRecord(id);if(!r.t||t<r.t)r.t=t;r.s=Math.max(r.s||0,st);try{localStorage.setItem('st_rec_'+id,JSON.stringify(r))}catch(e){}}
 let nextLv=0,endWin=false;
-const eggCount=m=>{const all=m?eggsOn(m):EGGS;return all.filter(e=>eggFound[e.id]).length+' из '+all.length};
-function finish(win,why){if(ended)return;ended=true;state='end';stopAll();$('flash').classList.remove('on');endWin=win;
+const eggCount=m=>{const all=m?eggsOn(m):EGGS;return of(all.filter(e=>eggFound[e.id]).length,all.length)};
+function finish(win,why){if(ended)return;ended=true;state='outro';stopAll();$('flash').classList.remove('on');endWin=win;outroWin=win;
  const fin=L.id==='king',stars=!win?0:fin?(tPlay<100?3:tPlay<150?2:1):(spotted===0?3:spotted<=2?2:1);
  if(win)saveRecord(L.id,tPlay,stars);const rec=getRecord(L.id);
- $('eK').textContent=L.chap+': '+L.title;
- $('eTitle').textContent=!win?'Не вышло':fin?'Король повержен!':L.id==='yard'?'Подарки спасены':'Армия проснулась';
+ $('eK').textContent=LT('chap')+'. '+LT('title');
+ $('eTitle').textContent=win?tt('win_'+L.id):tt('lost');
  $('eStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
- $('eTime').textContent=fmt(tPlay);$('eSeenL').textContent=fin?'Армия':'Замечен';$('eSeen').textContent=fin?aliveArmy()+' из 3':spotted;$('eBest').textContent=rec.t?fmt(rec.t):'—';
- $('eEgg').textContent=eggCount(L.map);
- $('eText').textContent=!win?why:fin?'Семь корон покатились по снегу, мыши разбежались по норкам. Рождество спасено, а Караганда спит спокойно.':
-  L.id==='yard'?'Все подарки в санях. Но из-под ёлки уже доносится топот: идёт сам Мышиный король.':'Солдатики на ногах. Но мыши успели утащить подарки во двор — нужно их вернуть.';
- nextLv=!win?LV:fin?-1:LV+1;$('againBtn').textContent=!win?'Заново':fin?'В меню':LV===0?'Дальше: двор':'Дальше: финал';
+ $('eTime').textContent=fmt(tPlay);$('eSeenL').textContent=tt(fin?'army':'seen');$('eSeen').textContent=fin?of(aliveArmy(),3):spotted;$('eBest').textContent=rec.t?fmt(rec.t):'—';
+ $('eEgg').textContent=eggCount(L.map);$('eText').textContent=win?tt('txt_'+L.id):why;
+ nextLv=!win?LV:fin?-1:LV+1;$('againBtn').textContent=tt(!win?'again':fin?'menu':LV===0?'next1':'next2');$('endMenuBtn').hidden=win&&fin;
  $('eBg').style.backgroundImage='url(assets/bg/'+(!win?'lose':fin?'win':LEVELS[LV+1].bg)+'.webp)';
- $('ovEnd').hidden=false;$('hint').classList.remove('show');$('eggCard').classList.remove('show');
- if(win){if(!playM('win',0.7))[523,659,784,1047].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.3,'triangle',0.12),i*140))}else if(!playM('lose',0.7))sfx.tone(260,0.8,'sawtooth',0.1,90)}
+ $('hint').classList.remove('show');$('eggCard').classList.remove('show');
+ if(win){burst(p.x,1.8,p.z,0xf2c14e,50,4.5);burst(p.x,1.2,p.z,0xffffff,30,3);if(!playM('win',0.7))[523,659,784,1047].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.3,'triangle',0.12),i*140))}
+ else if(!playM('lose',0.7))sfx.tone(260,0.8,'sawtooth',0.1,90);
+ const sp=screenPos(p.x,1.2,p.z);setTimeout(()=>wipeTo(()=>{$('ovEnd').hidden=false;state='end';$('againBtn').focus()},sp,!win),RM?0:win?1300:350)}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function screenPos(x,y,z){const v=new THREE.Vector3(x,y,z).project(cam);return[Math.round((v.x+1)*50),Math.round((1-v.y)*50)]}
+/* переход между экранами: снежная шторка раскрывается из точки и уходит */
+function wipeTo(cb,pos,dark){const w=$('wipe');w.classList.toggle('dark',!!dark);w.style.setProperty('--x',(pos?pos[0]:50)+'%');w.style.setProperty('--y',(pos?pos[1]:50)+'%');
+ w.classList.add('on');setTimeout(()=>{if(cb)cb();setTimeout(()=>w.classList.remove('on'),RM?0:180)},RM?0:820)}
 
 function showPair(pr,useB){if(!pr)return null;if(pr.a)pr.a.w.visible=!useB||!pr.b;if(pr.b)pr.b.w.visible=useB||!pr.a;return useB&&pr.b?pr.b:pr.a||pr.b}
 function updateCam(dt,snap){if(!p)return;const halfW=Math.tan(cam.fov*Math.PI/360)*camDist*cam.aspect;const mx=Math.max(0,WX+1.5-halfW*0.92);
  const tx=Math.max(-mx,Math.min(mx,p.x)),tz=Math.max(-3.5,Math.min(4.2,p.z));
  const k=snap?1:Math.min(1,dt*3);camT.x+=(tx-camT.x)*k;camT.z+=(tz-camT.z)*k;
- cam.position.set(camT.x+camDir.x*camDist,camDir.y*camDist,camT.z+camDir.z*camDist);
+ const ef=camFly*camFly*(3-2*camFly),d=camDist*(1+ef*0.9)*(1-camZoom*camZoom*0.42);
+ if(camZoom>0){camT.x+=(p.x-camT.x)*Math.min(1,dt*2.5);camT.z+=(p.z-camT.z)*Math.min(1,dt*2.5)}
+ cam.position.set(camT.x+camDir.x*d-ef*14,camDir.y*d,camT.z+camDir.z*d);
  if(shakeT>0){shakeT-=dt;const a=shakeA*Math.max(0,shakeT/shakeD);cam.position.x+=rnd(-a,a);cam.position.y+=rnd(-a,a)*0.6;cam.position.z+=rnd(-a,a)}
  cam.lookAt(camT.x,0,camT.z-0.5)}
 function draw(dt){
@@ -657,6 +644,7 @@ function draw(dt){
   if(state==='caught')heroG.rotation.z=Math.min(1.2,heroG.rotation.z+dt*3);
   if(heroRigs){const r=showPair(heroRigs,!(L.stealth&&sneaking()));runRig(r,hs,dt)}
   if(p.carry){const g=p.carry.g;g.position.set(p.x+Math.sin(p.h)*0.55,1.0,p.z+Math.cos(p.h)*0.55);g.rotation.y=p.h}}
+ if(state==='play'&&camFly>0)camFly=Math.max(0,camFly-dt/1.9);if(state==='outro'&&outroWin)camZoom=Math.min(1,camZoom+dt*0.9);
  updateCam(dt,false);
  for(const m of mice){m.g.position.set(m.x,m.rigs?0:Math.abs(Math.sin(clock*11+m.ph))*0.06,m.z);m.g.rotation.y=m.h;
   if(m.rigs){const ch=m.state==='chase',ms=state!=='play'?0:ch?SP.chase:m.state==='track'?SP.track:m.state==='patrol'?SP.patrol:m.state==='lure'&&m.t>=3?SP.track:0;runRig(showPair(m.rigs,ch),ms,dt)}
@@ -702,12 +690,13 @@ function draw(dt){
  flGeo.attributes.position.needsUpdate=true;flMat.size=metel>0?0.22:0.12;flMat.opacity=metel>0?0.95:0.55;
  if(eggT>0){eggT-=dt;if(eggT<=0)$('eggCard').classList.remove('show')}
  if(state==='play')updateHud()}
+function applyLevelText(){$('hGoalL').textContent=LT('goalL');$('goal').textContent=LT('goal')}
 function updateHud(){const fin=L.id==='king';
  const n=fin?(king?king.crowns:3):L.id==='yard'?delivered:soldiers.filter(s=>s.awake).length,tot=L.id==='yard'?(L.gifts||[]).length:3;
- $('hGoal').textContent=fin?n+' из 3':n+' из '+tot;$('goalN').textContent=fin?'корон: '+n:n+' из '+tot;
- $('hArmy').textContent=aliveArmy()+' из 3';$('hEgg').textContent=eggCount(L.map);
+ $('hGoal').textContent=of(n,tot);$('goalN').textContent=fin?tt('crowns',{n}):of(n,tot);
+ $('hArmy').textContent=of(aliveArmy(),3);$('hEgg').textContent=eggCount(L.map);
  $('hTime').textContent=fmt(timeLeft);$('pTime').classList.toggle('warn',timeLeft<20);
- $('hMetel').textContent=metel>0?'сейчас':Math.ceil(metelNext)+' с';$('pMetel').classList.toggle('warn',metel>0||metelNext<4);
+ $('hMetel').textContent=metel>0?tt('now'):tt('sec',{n:Math.ceil(metelNext)});$('pMetel').classList.toggle('warn',metel>0||metelNext<4);
  $('hLure').textContent=lureN}
 
 function resize(){const w=wrap.clientWidth,h=wrap.clientHeight,a=w/h;renderer.setSize(w,h,false);cam.aspect=a;camDist=a>1.2?31:Math.min(50,31*1.3/a);cam.updateProjectionMatrix();updateCam(0,true)}
@@ -735,66 +724,96 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-las
  else{clock+=dt;if(state==='caught'){caughtT-=dt;if(caughtT<=0)finish(false,caughtWhy)}}
  draw(dt);renderer.render(scene,cam)}
 
-/* ---------- меню, загрузочный экран, пауза ---------- */
+/* ---------- меню, история, загрузочный экран, пауза ---------- */
 const ICONS={walk:'<path d="M14 30c3-8 9-8 12 0M10 16a4 4 0 1 0 0.1 0M30 12a4 4 0 1 0 0.1 0"/>',prints:'<ellipse cx="13" cy="28" rx="4" ry="6"/><ellipse cx="25" cy="18" rx="4" ry="6"/><ellipse cx="13" cy="9" rx="3" ry="4.5"/>',
  ice:'<path d="M20 4v32M6 12l28 16M34 12L6 28"/><circle cx="20" cy="20" r="5"/>',eye:'<path d="M4 20c6-10 26-10 32 0c-6 10-26 10-32 0z"/><circle cx="20" cy="20" r="5"/>',
  gift:'<rect x="7" y="16" width="26" height="18" rx="2"/><path d="M5 11h30v5H5zM20 11v23M20 11c-4-7-11-5-8 0M20 11c4-7 11-5 8 0"/>',
  trench:'<path d="M4 28c4-8 28-8 32 0"/><path d="M10 27c3-4 17-4 20 0"/><path d="M26 22V8l7 3-7 3"/>'};
-const howHTML=i=>HOW[i].map(c=>'<li><svg viewBox="0 0 40 40" aria-hidden="true">'+ICONS[c[2]]+'</svg><b>'+c[0]+'</b><span>'+c[1]+'</span></li>').join('');
+const howHTML=i=>tt('tips.'+LEVELS[i].id).map((c,k)=>'<li><svg viewBox="0 0 40 40" aria-hidden="true">'+ICONS[HOW_IC[i][k]]+'</svg><b>'+c[0]+'</b><span>'+c[1]+'</span></li>').join('');
 function setHeroBg(n){$('sBg').style.backgroundImage='url(assets/bg/'+n+'.webp)';const v=$('sVid');v.classList.remove('on');
  v.onloadeddata=()=>{v.classList.add('on');try{const pr=v.play();if(pr)pr.catch(()=>{})}catch(e){}};v.onerror=()=>v.classList.remove('on');
  if(n==='yard'){v.removeAttribute('src');v.load();return}v.src='assets/bg/'+n+'.mp4'}
 function renderTickets(){$('tickets').innerHTML=LEVELS.map((d,i)=>{const r=getRecord(d.id);
- return '<button class="ticket'+(i===LV?' on':'')+'" data-l="'+i+'" type="button" aria-pressed="'+(i===LV)+'"><span class="tn">'+(i+1)+'</span><span class="tt"><b>'+d.title+'</b><span class="td">'+d.menu+'</span><em>'+
-  (r.t?'★'.repeat(r.s||0)+'☆'.repeat(3-(r.s||0))+'  рекорд '+fmt(r.t):'ещё не пройден')+'</em></span></button>'}).join('')}
-function drawer(t){const P=$('drawerBody');$('drawerTitle').textContent={how:'Как играть',records:'Рекорды и находки',about:'Об игре'}[t];
- if(t==='how')P.innerHTML=LEVELS.map((d,i)=>'<h4>'+d.chap+'. '+d.title+'</h4><ul class="howList mini">'+howHTML(i)+'</ul>').join('');
- else if(t==='records')P.innerHTML='<table class="rec"><thead><tr><th>Уровень</th><th>Звёзды</th><th>Лучшее время</th></tr></thead><tbody>'+LEVELS.map(d=>{const r=getRecord(d.id);return '<tr><td>'+d.title+'</td><td class="st">'+(r.s?'★'.repeat(r.s)+'☆'.repeat(3-r.s):'—')+'</td><td>'+(r.t?fmt(r.t):'—')+'</td></tr>'}).join('')+'</tbody></table>'+
-  '<h4>Находки: '+eggCount()+'</h4><ul class="eggList">'+EGGS.map(e=>eggFound[e.id]?'<li class="got"><b>'+e.t+'</b><span>'+e.d+'</span></li>':'<li><b>Не найдено</b><span>'+(e.map==='house'?'Где-то в доме':'Где-то во дворе')+'. Ищи золотые искры.</span></li>').join('')+'</ul><p class="note">Рекорды и находки хранятся в этом браузере.</p>';
- else P.innerHTML='<p class="about">«Следы на снегу» — рождественский стелс по мотивам сказки Гофмана «Щелкунчик и Мышиный король». Зимняя ночь в Караганде: за окном терриконы, во дворе пятиэтажки на Ерубаева горка-террикон и вагонетка с углём.</p><p class="about"><b>Тема:</b> Щелкунчик и Мышиный король. <b>Твист:</b> всё решает снег. Следы выдают героя, лёд их обрывает, у батареи и костра они тают, метель заметает всё, а в финале солдатики сидят в снежных окопах.</p><p class="about">В игре спрятано '+EGGS.length+' находок о Караганде и Казахстане. Ищи золотые искры.</p><p class="about">Сделано за 56 часов на Рождественском геймдев-хакатоне Terricon Valley, 2026. Модели Kenney (CC0) и собственные, полный список источников в README.</p>';
- $('drawer').hidden=false;$('drawerX').focus()}
-function selectLevel(i){LV=i;const d=LEVELS[i];setHeroBg(d.bg);renderTickets();$('playBtn').textContent=i===2?'В бой':'Играть'}
-function showMenu(i){['ovEnd','ovLoad','ovPause'].forEach(k=>$(k).hidden=true);$('drawer').hidden=true;$('ovStart').hidden=false;selectLevel(i);LV=i;L=LEVELS[i];setMap(L.map);state='menu';
+ return '<button class="ticket'+(i===LV?' on':'')+'" data-l="'+i+'" type="button" aria-pressed="'+(i===LV)+'"><span class="tn">'+(i+1)+'</span><span class="tt"><b>'+LTi(i,'title')+'</b><span class="td">'+LTi(i,'menu')+'</span><em>'+
+  (r.t?'★'.repeat(r.s||0)+'☆'.repeat(3-(r.s||0))+'  '+tt('rec',{t:fmt(r.t)}):tt('notPassed'))+'</em></span></button>'}).join('')}
+let drawerTab=null;
+function drawer(tab){drawerTab=tab;const P=$('drawerBody');$('drawerTitle').textContent=tab==='records'?tt('recTitle'):tt(tab);
+ if(tab==='how')P.innerHTML=LEVELS.map((d,i)=>'<h4>'+LTi(i,'chap')+'. '+LTi(i,'title')+'</h4><ul class="howList mini">'+howHTML(i)+'</ul>').join('');
+ else if(tab==='records')P.innerHTML='<table class="rec"><thead><tr><th>'+tt('thLevel')+'</th><th>'+tt('thStars')+'</th><th>'+tt('thBest')+'</th></tr></thead><tbody>'+LEVELS.map((d,i)=>{const r=getRecord(d.id);return '<tr><td>'+LTi(i,'title')+'</td><td class="st">'+(r.s?'★'.repeat(r.s)+'☆'.repeat(3-r.s):'—')+'</td><td>'+(r.t?fmt(r.t):'—')+'</td></tr>'}).join('')+'</tbody></table>'+
+  '<h4>'+tt('finds')+': '+eggCount()+'</h4><ul class="eggList">'+EGGS.map(e=>{const et=tt('egg.'+e.id);return eggFound[e.id]?'<li class="got"><b>'+et[0]+'</b><span>'+et[1]+'</span></li>':'<li><b>'+tt('notFound')+'</b><span>'+tt(e.map==='house'?'whereHouse':'whereYard')+'</span></li>'}).join('')+'</ul><p class="note">'+tt('note')+'</p>';
+ else P.innerHTML=tt('aboutText').map(q=>'<p class="about">'+q.replace('{n}',EGGS.length)+'</p>').join('');
+ $('drawer').hidden=false}
+function selectLevel(i){LV=i;setHeroBg(LEVELS[i].bg);renderTickets();if(!$('playBtn').disabled)$('playBtn').textContent=tt(i===2?'fight':'play')}
+function showMenu(i){['ovEnd','ovLoad','ovPause','ovIntro'].forEach(k=>$(k).hidden=true);$('drawer').hidden=true;$('ovStart').hidden=false;selectLevel(i);LV=i;L=LEVELS[i];setMap(L.map);state='menu';
  $('hint').classList.remove('show');$('eggCard').classList.remove('show');stopAll();playM('menu',0.5)}
 let loadTok=0;
-function showLoader(i){const tok=++loadTok;LV=i;L=LEVELS[i];state='load';stopAll();['ovStart','ovEnd','ovPause'].forEach(k=>$(k).hidden=true);
- $('lBg').style.backgroundImage='url(assets/bg/'+L.bg+'.webp)';$('lChap').textContent=L.chap;$('lTitle').textContent=L.title;$('lStory').textContent=L.intro;$('lTips').innerHTML=howHTML(i);
- const go=$('lGo'),steps=[...document.querySelectorAll('#lSteps i')];steps.forEach(s=>s.classList.remove('on'));go.disabled=true;go.textContent='Готовлю уровень…';$('lHint').hidden=true;$('ovLoad').hidden=false;
+function fillLoader(){$('lBg').style.backgroundImage='url(assets/bg/'+L.bg+'.webp)';$('lChap').textContent=LT('chap');$('lTitle').textContent=LT('title');$('lStory').textContent=LT('intro');$('lTips').innerHTML=howHTML(LV)}
+function showLoader(i){const tok=++loadTok;LV=i;L=LEVELS[i];state='load';stopAll();['ovStart','ovEnd','ovPause','ovIntro'].forEach(k=>$(k).hidden=true);
+ fillLoader();const go=$('lGo'),steps=[...document.querySelectorAll('#lSteps i')];steps.forEach(s=>s.classList.remove('on'));go.disabled=true;go.textContent=tt('prep');$('lHint').hidden=true;$('ovLoad').hidden=false;
  playM('story',0.35);let k=0;
- const tick=()=>{if(tok!==loadTok||state!=='load')return;if(k<steps.length){steps[k++].classList.add('on');setTimeout(tick,150)}else{go.disabled=false;go.textContent='Начать';$('lHint').hidden=false;go.focus()}};
+ const tick=()=>{if(tok!==loadTok||state!=='load')return;if(k<steps.length){steps[k++].classList.add('on');setTimeout(tick,150)}else{go.disabled=false;go.textContent=tt('start');$('lHint').hidden=false;go.focus()}};
  setTimeout(()=>{if(tok!==loadTok)return;reset();try{renderer.compile(scene,cam)}catch(e){}tick()},60)}
-function beginFromLoader(){if(state!=='load'||$('lGo').disabled)return;$('ovLoad').hidden=true;startLevel(LV,true)}
+function beginFromLoader(){if(state!=='load'||$('lGo').disabled)return;state='wipe';wipeTo(()=>{$('ovLoad').hidden=true;startLevel(LV,true,true)})}
+
+/* вступление: история уходит вдаль, как в кино */
+let introBack=false;
+function showIntro(back){introBack=!!back;state='intro';stopAll();playM('story',0.5);['ovStart','ovEnd','ovPause','ovLoad'].forEach(k=>$(k).hidden=true);
+ const c=$('crawl');c.innerHTML=tt('intro').map((q,i)=>i?'<p>'+q+'</p>':'<h2>'+q+'</h2>').join('');$('ovIntro').hidden=false;
+ const plane=$('crawlPlane'),PH=plane.clientHeight,H=c.offsetHeight,speed=Math.max(40,PH/19);let y=PH*0.82,lt=performance.now();
+ c.style.transform='translateY('+y+'px)';
+ const step=now=>{if(state!=='intro')return;const dt=Math.min(0.05,(now-lt)/1000);lt=now;y-=speed*dt;c.style.transform='translateY('+y+'px)';if(y<-H-20){endIntro();return}requestAnimationFrame(step)};
+ requestAnimationFrame(step)}
+function endIntro(){if(state!=='intro')return;try{localStorage.setItem('st_intro','1')}catch(e){}state='wipe';
+ wipeTo(()=>{$('ovIntro').hidden=true;if(introBack)showMenu(0);else showLoader(0)})}
+$('ovIntro').addEventListener('click',endIntro);
+
 $('tickets').addEventListener('click',e=>{const b=e.target.closest('.ticket');if(!b)return;selectLevel(+b.dataset.l);L=LEVELS[LV];setMap(L.map)});
-document.querySelector('.mLinks').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)drawer(b.dataset.t)});
-$('drawerX').addEventListener('click',()=>{$('drawer').hidden=true});
-$('playBtn').textContent='Загрузка…';$('playBtn').disabled=true;selectLevel(0);
+document.querySelector('.mLinks').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;if(b.dataset.t==='story'){wipeTo(()=>showIntro(true));return}drawer(b.dataset.t)});
+document.querySelector('.langs').addEventListener('click',e=>{const b=e.target.closest('button[data-lang]');if(b)setLang(b.dataset.lang)});
+$('drawerX').addEventListener('click',()=>{$('drawer').hidden=true;drawerTab=null});
+$('playBtn').disabled=true;$('playBtn').textContent=tt('loading');selectLevel(0);
 loadModels(()=>{applyModels();reset();state='menu';$('playBtn').disabled=false;selectLevel(LV)});
-$('playBtn').addEventListener('click',()=>{sfx.init();try{sfx.ac&&sfx.ac.resume()}catch(e){}showLoader(LV)});
+let seenIntro=false;try{seenIntro=!!localStorage.getItem('st_intro')}catch(e){}
+$('playBtn').addEventListener('click',()=>{sfx.init();try{sfx.ac&&sfx.ac.resume()}catch(e){}state='wipe';
+ if(LV===0&&!seenIntro){seenIntro=true;wipeTo(()=>showIntro(false))}else wipeTo(()=>showLoader(LV))});
 $('lGo').addEventListener('click',beginFromLoader);
-$('againBtn').addEventListener('click',()=>{if(!endWin){$('ovEnd').hidden=true;startLevel(LV)}else if(nextLv<0)showMenu(0);else showLoader(nextLv)});
-$('endMenuBtn').addEventListener('click',()=>showMenu(LV));
+$('againBtn').addEventListener('click',()=>{if(state!=='end')return;state='wipe';
+ if(!endWin)wipeTo(()=>{$('ovEnd').hidden=true;startLevel(LV,false,true)});else if(nextLv<0)wipeTo(()=>showMenu(0));else wipeTo(()=>showLoader(nextLv))});
+$('endMenuBtn').addEventListener('click',()=>{if(state!=='end')return;state='wipe';wipeTo(()=>showMenu(LV))});
 $('menuBtn').addEventListener('click',pause);
 $('lureBtn').addEventListener('click',placeLure);
 $('sneakBtn').addEventListener('click',()=>{sneakT=!sneakT;$('sneakBtn').classList.toggle('on',sneakT);$('sneakBtn').setAttribute('aria-pressed',sneakT)});
-function pause(){if(state!=='play')return;state='pause';keys={};drag=null;for(const k in MUS)if(!MUS[k].paused){MUS[k].pause();MUS[k].wasOn=true}$('ovPause').hidden=false;$('resumeBtn').focus()}
+function pause(){if(state!=='play')return;state='pause';keys={};endDrag();for(const k in MUS)if(!MUS[k].paused){MUS[k].pause();MUS[k].wasOn=true}$('ovPause').hidden=false;$('resumeBtn').focus()}
 function resume(){if(state!=='pause')return;$('ovPause').hidden=true;state='play';last=performance.now();for(const k in MUS)if(MUS[k].wasOn){MUS[k].wasOn=false;if(sfx.on){const pr=MUS[k].play();if(pr)pr.catch(()=>{})}}cv.focus()}
-$('resumeBtn').addEventListener('click',resume);$('restartBtn').addEventListener('click',()=>{$('ovPause').hidden=true;startLevel(LV)});$('toMenuBtn').addEventListener('click',()=>showMenu(LV));
-function toggleSound(){sfx.on=!sfx.on;const t='Звук: '+(sfx.on?'вкл':'выкл');$('muteBtn').textContent=t;$('menuSound').textContent=t;if(!sfx.on)stopAll();else if(state==='play'){playM(L.music,0.45);if(L.stealth)playM('chase',0)}else if(state==='menu')playM('menu',0.5);else if(state==='load')playM('story',0.35)}
+$('resumeBtn').addEventListener('click',resume);$('restartBtn').addEventListener('click',()=>{$('ovPause').hidden=true;startLevel(LV)});$('toMenuBtn').addEventListener('click',()=>{state='wipe';wipeTo(()=>showMenu(LV))});
+function soundLabels(){const s=tt(sfx.on?'soundOn':'soundOff');$('muteBtn').textContent=s;$('menuSound').textContent=s}
+function toggleSound(){sfx.on=!sfx.on;soundLabels();if(!sfx.on)stopAll();else if(state==='play'){playM(L.music,0.45);if(L.stealth)playM('chase',0)}else if(state==='menu')playM('menu',0.5);else if(state==='load'||state==='intro')playM('story',0.35)}
 $('muteBtn').addEventListener('click',toggleSound);$('menuSound').addEventListener('click',toggleSound);
-addEventListener('keydown',e=>{if(state==='load'&&(e.code==='Enter'||e.code==='Space')){beginFromLoader();e.preventDefault();return}
- if(state==='menu'&&e.code==='Escape'){$('drawer').hidden=true;return}
+addEventListener('langchange',()=>{soundLabels();renderTickets();if(!$('playBtn').disabled)$('playBtn').textContent=tt(LV===2?'fight':'play');else $('playBtn').textContent=tt('loading');
+ if(drawerTab&&!$('drawer').hidden)drawer(drawerTab);if(state==='load'){fillLoader();$('lGo').textContent=tt($('lGo').disabled?'prep':'start')}applyLevelText();updateHud()});
+addEventListener('keydown',e=>{if(state==='intro'&&(e.code==='Enter'||e.code==='Space'||e.code==='Escape')){endIntro();e.preventDefault();return}
+ if(state==='load'&&(e.code==='Enter'||e.code==='Space')){beginFromLoader();e.preventDefault();return}
+ if(state==='menu'&&e.code==='Escape'){$('drawer').hidden=true;drawerTab=null;return}
  if(state==='pause'&&(e.code==='Escape'||e.code==='KeyP')){resume();e.preventDefault();return}
  if(state!=='play')return;if(e.code==='Escape'||e.code==='KeyP'){pause();e.preventDefault();return}if(e.code==='KeyE'){placeLure();e.preventDefault();return}
  if(/^(Arrow|Key[WASD]|Shift)/.test(e.code)){keys[e.code]=true;e.preventDefault()}});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{keys={}});
-cv.addEventListener('pointerdown',e=>{if(state!=='play')return;drag={x:e.clientX,y:e.clientY,dx:0,dz:0};try{cv.setPointerCapture(e.pointerId)}catch(err){}});
-cv.addEventListener('pointermove',e=>{if(!drag)return;const c=v=>Math.max(-1,Math.min(1,v));drag.dx=c((e.clientX-drag.x)/60);drag.dz=c((e.clientY-drag.y)/60)});
-const endDrag=()=>{drag=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+
+/* сенсорный джойстик: появляется там, где коснулся пальцем */
+const joy=$('joy'),knob=$('joyKnob'),JR=46;
+cv.addEventListener('pointerdown',e=>{if(state!=='play')return;drag={x:e.clientX,y:e.clientY,dx:0,dz:0};try{cv.setPointerCapture(e.pointerId)}catch(err){}
+ const r=wrap.getBoundingClientRect();joy.style.left=(e.clientX-r.left)+'px';joy.style.top=(e.clientY-r.top)+'px';knob.style.transform='';joy.classList.add('on')});
+cv.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;const d=Math.hypot(dx,dy);if(d>JR){dx*=JR/d;dy*=JR/d}
+ knob.style.transform='translate('+dx+'px,'+dy+'px)';const m=Math.hypot(dx,dy)/JR;drag.dx=m<0.15?0:dx/JR;drag.dz=m<0.15?0:dy/JR});
+function endDrag(){drag=null;joy.classList.remove('on');knob.style.transform=''}
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+
 if(DBG)window.__g={sim(dir,n){keys={};if(dir)(Array.isArray(dir)?dir:[dir]).forEach(d=>keys[d]=true);for(let i=0;i<n&&state==='play';i++)update(1/60);keys={};return state},
  tp(x,z){p.x=x;p.z=z;p.vx=p.vz=0},st(){return{state,p:{x:+p.x.toFixed(2),z:+p.z.toFixed(2)},king:king&&{x:+king.x.toFixed(1),z:+king.z.toFixed(1),st:king.state,cr:king.crowns},
   sold:soldiers.map(s=>s.st),tr:trenches.map(t=>t.st),gifts:gifts.map(g=>g.st),delivered,eggs:Object.keys(eggFound).length,mice:mice.map(m=>m.state)}},
- frames(n){for(let i=0;i<n;i++){clock+=1/60;draw(1/60)}renderer.render(scene,cam)},lv(i){showLoader(i)},start(){beginFromLoader()},obs:()=>OBS,clearEggs(){eggFound={};eggMarks.forEach(m=>m.s.visible=true)}};
+ frames(n){for(let i=0;i<n;i++){clock+=1/60;draw(1/60)}renderer.render(scene,cam)},lv(i){showLoader(i)},start(){beginFromLoader()},intro(){showIntro(false)},obs:()=>OBS,clearEggs(){eggFound={};eggMarks.forEach(m=>m.s.visible=true)}};
 for(const m of eggMarks)if(eggFound[m.e.id])m.s.visible=false;
+setLang(getLang());
 reset();state='menu';resize();requestAnimationFrame(frame);
 }
