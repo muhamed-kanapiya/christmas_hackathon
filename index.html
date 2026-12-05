@@ -19,7 +19,7 @@
   <img class="garland" src="assets/ui/garland.webp" alt="" aria-hidden="true">
   <div class="flash" id="flash"></div>
   <div class="hud">
-    <div class="pill"><span>Солдатики</span><b id="hSold">0 из 3</b></div>
+    <div class="pill"><span id="hSoldL">Солдатики</span><b id="hSold">0 из 3</b></div>
     <div class="pill" id="pTime"><span>До рассвета</span><b id="hTime">2:30</b></div>
     <div class="pill" id="pMetel"><span>Метель через</span><b id="hMetel">30 с</b></div>
     <div class="pill"><span>Снеговики</span><b id="hLure">2</b></div>
@@ -33,15 +33,15 @@
   </div>
   <div class="ov" id="ovStart">
     <div class="card">
-      <p class="k">Ночь Щелкунчика · уровень 1 из 3</p>
-      <h2>Гостиная</h2>
-      <p>Мышиный король готовит набег. Прокрадись по заснеженной комнате и разбуди трёх солдатиков до рассвета. Каждый шаг оставляет след, а мыши идут по следам.</p>
+      <p class="k" id="sK">Ночь Щелкунчика · уровень 1 из 2</p>
+      <h2 id="sTitle">Гостиная</h2>
+      <p id="sText">Мышиный король готовит набег. Прокрадись по заснеженной комнате и разбуди трёх солдатиков до рассвета. Каждый шаг оставляет след, а мыши идут по следам.</p>
       <button class="big" id="playBtn" type="button">Играть</button>
     </div>
   </div>
   <div class="ov" id="ovEnd" hidden>
     <div class="card">
-      <p class="k">Уровень 1 из 3</p>
+      <p class="k" id="eK">Уровень 1 из 2</p>
       <h2 id="eTitle">Армия проснулась</h2>
       <p class="stars" id="eStars">★★★</p>
       <div class="stats"><div>Время<b id="eTime">0:00</b></div><div>Замечен<b id="eSeen">0</b></div><div>Рекорд<b id="eBest">—</b></div></div>

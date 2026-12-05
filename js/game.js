@@ -2,11 +2,21 @@
 const $=id=>document.getElementById(id);
 const wrap=$('game'),cv=$('cv');
 const WX=12.6,WZ=8.6,RANGE=5.6,FOV=1.2,DAWN=150,MAXP=520;
-const SP={walk:3.0,sneak:1.5,patrol:1.9,track:2.7,chase:3.5};
+const SP={walk:3.0,sneak:1.5,patrol:1.9,track:2.7,chase:3.5,king:2.3};
 const OBS=[[0.7,-3.3,3.3,-0.7],[-9.5,-7.1,-4.5,-4.9],[4.5,2,7.5,4],[7,-8.6,11,-6.6],[-12.8,-0.6,-12,2.6],[-3.75,3.25,-2.25,4.75]];
-const ICE={x:6.6,z:-1.2,rx:3.0,rz:1.9},WARM={x:-10.4,z:1,r:2.7};
-const SOLD=[[-11.2,6.8],[11.3,-4.2],[-11.3,-7.9]];
-const PATHS=[[[-3.5,-4.4],[5.5,-4.6],[10,-1.2],[9.5,1.2],[9,5.5],[3,6],[-1.5,1.8]],[[-7.5,-3.5],[-11,-3.5],[-11,4.2],[-6,5.5],[-5,0]]];
+const WARM={x:-10.4,z:1,r:2.7};
+
+const P0=[[-3.5,-4.4],[5.5,-4.6],[10,-1.2],[9.5,1.2],[9,5.5],[3,6],[-1.5,1.8]],P1=[[-7.5,-3.5],[-11,-3.5],[-11,4.2],[-6,5.5],[-5,0]];
+const LEVELS=[
+ {id:'wake',title:'Гостиная',k:'Ночь Щелкунчика · уровень 1 из 2',dawn:150,music:'stealth',ice:[[6.6,-1.2,3.0,1.9]],
+  sold:[[-11.2,6.8],[11.3,-4.2],[-11.3,-7.9]],paths:[P0,P1],
+  intro:'Мышиный король готовит набег. Прокрадись по заснеженной комнате и разбуди трёх солдатиков до рассвета. Каждый шаг оставляет след, а мыши идут по следам.',
+  hint:'Разбуди трёх солдатиков в золотых кругах. Иди: WASD или стрелки, на телефоне тяни пальцем.'},
+ {id:'king',title:'Мышиный король',k:'Финал · уровень 2 из 2',dawn:120,music:'boss',ice:[[6.6,-1.2,2.6,1.7],[-6.2,2.2,2.2,1.4],[-1.4,-5.6,2.0,1.2]],
+  sold:[[10.4,-1.0],[-6.2,4.4],[-1.4,-7.9]],paths:[P0],king:[-11,-7.6],
+  intro:'Солдатики проснулись, и тут явился сам Мышиный король. Он идёт по твоим следам. Проведи след прямо через лёд: на льду следы обрываются, король по инерции выбежит на лёд и поскользнётся. Три падения — три короны долой.',
+  hint:'Король идёт по твоим следам. Пройди прямо через лёд — король выбежит за тобой и поскользнётся.'}];
+let LV=0,L=LEVELS[0],iceList=[],king=null;
 
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -39,7 +49,10 @@ for(let i=0;i<6;i++){const x=20+i*85,h=80+(i*53)%70;g2.fillStyle='#283368';g2.fi
 const win=mesh(new THREE.PlaneGeometry(7,4.1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(wc)}),-1,3.4,-WZ-0.38,false);scene.add(win);
 scene.add(box(7.4,0.25,0.3,M.wood,-1,1.3,-WZ-0.3));scene.add(box(7.4,0.25,0.3,M.wood,-1,5.5,-WZ-0.3));scene.add(box(0.2,4.2,0.25,M.wood,-1,3.4,-WZ-0.3));
 
-const ice=mesh(new THREE.CircleGeometry(1,40),mat(0xbfe6ff,{roughness:0.08,metalness:0.35}),ICE.x,0.012,ICE.z,false);ice.rotation.x=-Math.PI/2;ice.scale.set(ICE.rx,ICE.rz,1);scene.add(ice);
+const iceGeo=new THREE.CircleGeometry(1,40);
+function buildIce(){for(const i of iceList)scene.remove(i.m);iceList=L.ice.map(d=>{const m=mesh(iceGeo,mat(0xbfe6ff,{roughness:0.08,metalness:0.35,transparent:true,opacity:1}),d[0],0.012,d[1],false);
+ m.rotation.x=-Math.PI/2;m.scale.set(d[2],d[3],1);scene.add(m);return{x:d[0],z:d[1],rx:d[2],rz:d[3],m,broken:false}})}
+function crack(i){i.broken=true;i.m.material.color.setHex(0xdfe8f7);i.m.material.roughness=0.9;i.m.material.metalness=0;i.m.material.opacity=0.55}
 const warm=mesh(new THREE.CircleGeometry(WARM.r,40),mat(0x8a5a33,{roughness:0.6}),WARM.x,0.014,WARM.z,false);warm.rotation.x=-Math.PI/2;scene.add(warm);
 const rad=new THREE.Group();scene.add(rad);rad.position.set(-12.4,0,1);
 for(let i=0;i<7;i++)rad.add(box(0.5,1.3,0.32,mat(0xa3a8b6,{metalness:0.5,roughness:0.4}),0,0.75,-1.4+i*0.47));
@@ -95,8 +108,8 @@ function snowman(){const g=new THREE.Group();
 
 const heroG=nutcracker();scene.add(heroG);
 const MODELS={},MODEL_LIST={hero:['nutcracker',2.2],heroWalk:['nutcracker_walk',2.2],mouse:['mouse',1.6],mouseRun:['mouse_run',1.6],
- soldier:['soldier',1.9],sleep:['soldier_sleep',1.9],wake:['soldier_wake',1.9],tree:['tree',3.6]};
-const CLIPS={hero:{sneak:'hero',walk:'heroWalk'},mouse:{walk:'mouse',run:'mouseRun'},sleep:{doze:'sleep'},wake:{wake:'wake'}};
+ soldier:['soldier',1.9],sleep:['soldier_sleep',1.9],wake:['soldier_wake',1.9],tree:['tree',3.6],king:['mouse_king',3.0]};
+const CLIPS={hero:{sneak:'hero',walk:'heroWalk'},mouse:{walk:'mouse',run:'mouseRun'},sleep:{doze:'sleep'},wake:{wake:'wake'},king:{walk:'king'}};
 let heroRig=null;
 function modelBox(obj){obj.updateMatrixWorld(true);const b=new THREE.Box3();let skinned=false;
  obj.traverse(o=>{if(o.isBone){skinned=true;const v=new THREE.Vector3();o.getWorldPosition(v);b.expandByPoint(v)}});
@@ -137,7 +150,7 @@ for(let i=0;i<flN;i++){flPos[i*3]=(Math.random()-0.5)*28;flPos[i*3+1]=Math.rando
 flGeo.setAttribute('position',new THREE.BufferAttribute(flPos,3));
 const flMat=new THREE.PointsMaterial({color:0xffffff,size:0.12,transparent:true,opacity:0.55});scene.add(new THREE.Points(flGeo,flMat));
 
-const soldiers=SOLD.map(p=>{const s=soldierMesh();scene.add(s.g);s.g.position.set(p[0],0,p[1]);
+const soldiers=LEVELS[0].sold.map(p=>{const s=soldierMesh();scene.add(s.g);s.g.position.set(p[0],0,p[1]);
  const ring=mesh(new THREE.TorusGeometry(1.1,0.06,8,40),M.star,0,0.05,0,false);ring.rotation.x=Math.PI/2;s.g.add(ring);
  const prog=mesh(new THREE.RingGeometry(0.85,1.0,40,1,0,0.001),new THREE.MeshBasicMaterial({color:0xf2c14e,side:THREE.DoubleSide}),0,0.06,0,false);prog.rotation.x=-Math.PI/2;s.g.add(prog);
  return{x:p[0],z:p[1],g:s.g,b:s.b,ring,prog,p:0,awake:false,lp:-1}});
@@ -148,18 +161,27 @@ let state='menu',keys={},drag=null,clock=0,p,mice=[],lures=[],seq=0,stepAcc=0,si
 
 function hint(t,sec){const h=$('hint');h.textContent=t;h.classList.add('show');hintT=sec||5}
 function once(k,t,sec){if(done[k])return;done[k]=1;hint(t,sec)}
-function reset(){mice.forEach(m=>scene.remove(m.g));lures.forEach(l=>scene.remove(l.g));mice=[];lures=[];
- p={x:0,z:7.6,vx:0,vz:0,h:Math.PI};PR.forEach(q=>{q.born=-99;q.seq=-1});seq=0;stepAcc=0;alert=0;timeLeft=DAWN;metelNext=30;metel=0;lureN=2;spotted=0;
+function makeMouse(path,i,big){const mm=makeRig(big?'king':'mouse');let g;
+ if(mm)g=mm.w;else{g=mouseMesh();if(big){g.scale.setScalar(1.9);g.add(mesh(new THREE.CylinderGeometry(0.3,0.36,0.3,8),M.gold,0,1.05,0.55))}}scene.add(g);
+ const R2=big?RANGE*0.85:RANGE,cone=new THREE.Mesh(new THREE.CircleGeometry(R2,24,-FOV/2,FOV),new THREE.MeshBasicMaterial({color:big?0xc48cff:0xffe27a,transparent:true,opacity:0.3,depthWrite:false}));
+ cone.rotation.x=-Math.PI/2;const cg=new THREE.Group();cg.rotation.y=-Math.PI/2;cg.position.y=0.04;cg.add(cone);g.add(cg);
+ const ex=label('!','#e0433a'),qu=label('?','#f2c14e');if(big){ex.position.y=qu.position.y=3.4}g.add(ex);g.add(qu);
+ return{x:path[0][0],z:path[0][1],h:0,r:big?0.9:0.45,path,wi:1,state:big?'sniff':'patrol',t:0,cur:-1,lx:0,lz:0,lost:0,scan:i*0.07,g,cone,ex,qu,lure:null,ph:Math.random()*6,rig:mm,vx:0,vz:0,crowns:3,imm:0,big}}
+function reset(){mice.forEach(m=>scene.remove(m.g));lures.forEach(l=>scene.remove(l.g));if(king)scene.remove(king.g);mice=[];lures=[];king=null;L=LEVELS[LV];buildIce();
+ p={x:0,z:7.6,vx:0,vz:0,h:Math.PI};PR.forEach(q=>{q.born=-99;q.seq=-1});seq=0;stepAcc=0;alert=0;timeLeft=L.dawn;metelNext=30;metel=0;lureN=2;spotted=0;
  warned=false;done={};ended=false;tPlay=0;clock=0;
- soldiers.forEach(s=>{s.p=0;s.awake=false;s.ring.visible=true;s.prog.visible=true;s.lp=-1;soldierLook(s,'sleep')});
- PATHS.forEach((path,i)=>{const mm=makeRig('mouse'),g=mm?mm.w:mouseMesh();scene.add(g);
-  const cone=new THREE.Mesh(new THREE.CircleGeometry(RANGE,24,-FOV/2,FOV),new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:0.3,depthWrite:false}));
-  cone.rotation.x=-Math.PI/2;const cg=new THREE.Group();cg.rotation.y=-Math.PI/2;cg.position.y=0.04;cg.add(cone);g.add(cg);
-  const ex=label('!','#e0433a'),qu=label('?','#f2c14e');g.add(ex);g.add(qu);
-  mice.push({x:path[0][0],z:path[0][1],h:0,r:0.45,path,wi:1,state:'patrol',t:0,cur:-1,lx:0,lz:0,lost:0,scan:i*0.07,g,cone,ex,qu,lure:null,ph:Math.random()*6,rig:mm})});
- hint('Разбуди трёх солдатиков в золотых кругах. Иди: WASD или стрелки, на телефоне тяни пальцем.',6)}
+ soldiers.forEach((s,i)=>{const q=L.sold[i];s.x=q[0];s.z=q[1];s.g.position.set(q[0],0,q[1]);s.p=0;s.lp=-1;s.cheer=0;
+  if(L.id==='wake'){s.awake=false;s.ring.visible=true;s.prog.visible=true;soldierLook(s,'sleep')}else{s.awake=true;s.ring.visible=false;s.prog.visible=false;soldierLook(s,'stand')}});
+ L.paths.forEach((path,i)=>mice.push(makeMouse(path,i,false)));
+ if(L.king)king=makeMouse([L.king],9,true);
+ $('hSoldL').textContent=L.id==='king'?'Короны короля':'Солдатики';
+ hint(L.hint,7)}
+function startLevel(i){LV=i;reset();state='play';stopAll();playM(L.music,0.45);if(L.id==='wake')playM('chase',0);cv.focus()}
+function showIntro(i){LV=i;const d=LEVELS[i];$('sK').textContent=d.k;$('sTitle').textContent=d.title;$('sText').textContent=d.intro;$('playBtn').textContent=i?'В бой':'Играть';
+ $('ovEnd').hidden=true;$('ovStart').hidden=false;reset();state='menu';$('hint').classList.remove('show');stopAll();playM(i?'story':'menu',0.5)}
 
-const onIce=(x,z)=>((x-ICE.x)/ICE.rx)**2+((z-ICE.z)/ICE.rz)**2<1;
+const iceAt=(x,z)=>iceList.find(i=>!i.broken&&((x-i.x)/i.rx)**2+((z-i.z)/i.rz)**2<1)||null;
+const onIce=(x,z)=>!!iceAt(x,z);
 const inWarm=(x,z)=>Math.hypot(x-WARM.x,z-WARM.z)<WARM.r;
 function collide(b,r){b.x=Math.max(-WX+r,Math.min(WX-r,b.x));b.z=Math.max(-WZ+r,Math.min(WZ-r,b.z));
  for(const o of OBS){const x1=o[0]-r,z1=o[1]-r,x2=o[2]+r,z2=o[3]+r;if(b.x>x1&&b.x<x2&&b.z>z1&&b.z<z2){
@@ -198,7 +220,7 @@ function update(dt){
   q.x=p.x+Math.cos(p.h)*0.14*side;q.z=p.z-Math.sin(p.h)*0.14*side;q.h=p.h;q.born=clock;q.life=inWarm(p.x,p.z)?1.2:sn?9:28;q.k=sn?0.65:1;q.seq=seq++;
   sfx.noise(0.05,0.035,1800);
   if(seq===40)once('sneak','Зажми Shift или кнопку «Красться»: идёшь медленнее, зато следы мельче и тают за 9 секунд.',6);
-  if(seq===8)hint('Видишь? За тобой остаются следы. Мыши идут по следам, а не только смотрят.',5)}}
+  if(seq===8&&L.id==='wake')hint('Видишь? За тобой остаются следы. Мыши идут по следам, а не только смотрят.',5)}}
 
  metelNext-=dt;if(metelNext<4&&!warned){warned=true;hint('Метель через 3 секунды: заметёт все следы и ослепит мышей.',3)}
  if(metelNext<=0){metel=3;metelNext=25;warned=false;PR.forEach(q=>q.seq=-1);if(!playM('blizzard',0.6))sfx.noise(2.2,0.18,700);
@@ -223,27 +245,42 @@ function update(dt){
  alert=Math.max(0,Math.min(1,alert+(seen?dt*1.0:-dt*0.35)));
  if(alert>=1)return finish(false,'Мыши подняли тревогу. Двигайся вне конусов и обрывай следы.');
 
- for(const s of soldiers){if(s.awake)continue;
+ if(king){const k=king;k.imm=Math.max(0,k.imm-dt);
+  if(k.state==='slip'){k.t-=dt;k.x+=k.vx*dt;k.z+=k.vz*dt;k.vx*=0.965;k.vz*=0.965;k.h+=dt*6;collide(k,k.r);if(k.t<=0){k.state='sniff';k.cur=-1;k.imm=2.5}}
+  else{const kv=sees(k,p.x,p.z,RANGE*0.85*(metel>0?0.5:1));
+   if(kv){if(k.state!=='charge'){spotted++;sfx.tone(160,0.4,'sawtooth',0.15,320)}k.state='charge';k.lx=p.x;k.lz=p.z;k.lost=0}
+   if(k.state==='charge'){if(!kv)k.lost+=dt;const d=go(k,k.lx,k.lz,SP.king*1.3,dt);if(!kv&&(d<0.4||k.lost>2)){k.state='rush';k.t=1.2}}
+   else if(k.state==='track'){const q=prBySeq(k.cur);if(!q){k.state='rush';k.t=1.6}else if(go(k,q.x,q.z,SP.king,dt)<0.45){const n=nextPr(q);if(n)k.cur=n.seq;else{k.state='rush';k.t=1.8}}}
+   else if(k.state==='rush'){k.t-=dt;k.x+=Math.sin(k.h)*SP.king*1.2*dt;k.z+=Math.cos(k.h)*SP.king*1.2*dt;collide(k,k.r);if(k.t<=0){k.state='sniff';k.cur=-1}}
+   else{let best=null,bd=1e9;for(const q of PR)if(alive(q)){const d=Math.hypot(q.x-k.x,q.z-k.z);if(d<9&&q.seq<bd){bd=q.seq;best=q}}
+    if(best){k.state='track';k.cur=best.seq;once('ktrack','Король учуял твой след! Веди его через лёд.',4)}else go(k,p.x,p.z,SP.king*0.4,dt)}
+   const ip=iceAt(k.x,k.z);if(ip&&k.imm<=0){crack(ip);k.state='slip';k.t=2.6;k.vx=Math.sin(k.h)*4.5;k.vz=Math.cos(k.h)*4.5;k.crowns--;
+    sfx.tone(900,0.15,'square',0.15,200);sfx.noise(0.5,0.25,500);soldiers.forEach(s=>s.cheer=0.8);
+    if(k.crowns<=0)return finish(true);hint('Король поскользнулся! Минус корона. Осталось '+k.crowns+'. Этот лёд треснул — веди его на другой.',4)}}
+  if(Math.hypot(k.x-p.x,k.z-p.z)<k.r+0.45)return finish(false,'Мышиный король схватил Щелкунчика. Держи дистанцию и не крадись, когда он близко: он быстрее.')}
+ for(const s of soldiers){if(s.awake||L.id!=='wake')continue;
   if(Math.hypot(s.x-p.x,s.z-p.z)<1.4)s.p+=dt/1.1;else s.p=Math.max(0,s.p-dt*0.8);
   if(s.p>=1){s.awake=true;s.ring.visible=false;s.prog.visible=false;soldierLook(s,'wake');[523,659,784].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.25,'triangle',0.12),i*110));
    const n=soldiers.filter(x=>x.awake).length;
    if(n===1){hint('Солдатик проснулся! Если мыши мешают, слепи снеговика-приманку: E или кнопка.',5);$('lureBtn').classList.add('pulse')}
    else if(n<3)hint('Проснулись '+n+' из 3.',3)}}
- if(soldiers.every(s=>s.awake))return finish(true);
+ if(L.id==='wake'&&soldiers.every(s=>s.awake))return finish(true);
  for(const l of lures)l.life-=dt;
  lures=lures.filter(l=>{if(l.life<=-0.6){scene.remove(l.g);return false}return true});
- timeLeft-=dt;if(timeLeft<=0)return finish(false,'Наступил рассвет, а солдатики так и не проснулись.');
+ timeLeft-=dt;if(timeLeft<=0)return finish(false,L.id==='wake'?'Наступил рассвет, а солдатики так и не проснулись.':'Наступил рассвет, и Мышиный король сбежал. Попробуй ещё раз.');
  if(hintT<90){hintT-=dt;if(hintT<=0)$('hint').classList.remove('show')}
 }
 
 function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+let nextLv=0;
 function finish(win,why){if(ended)return;ended=true;state='end';stopAll();$('flash').classList.remove('on');
- const stars=win?(spotted===0?3:spotted<=2?2:1):0;let best=null;
- if(win){try{best=+localStorage.getItem('st_best')||0;if(!best||tPlay<best){best=tPlay;localStorage.setItem('st_best',tPlay)}}catch(e){best=tPlay}}
- $('eTitle').textContent=win?'Армия проснулась':'Не вышло';
+ const fin=L.id==='king',stars=!win?0:fin?(timeLeft>60?3:timeLeft>30?2:1):(spotted===0?3:spotted<=2?2:1);let best=null;const key='st_best_'+L.id;
+ if(win){try{best=+localStorage.getItem(key)||0;if(!best||tPlay<best){best=tPlay;localStorage.setItem(key,tPlay)}}catch(e){best=tPlay}}
+ $('eK').textContent=L.k;$('eTitle').textContent=!win?'Не вышло':fin?'Король повержен!':'Армия проснулась';
  $('eStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
  $('eTime').textContent=fmt(tPlay);$('eSeen').textContent=spotted;$('eBest').textContent=best?fmt(best):'—';
- $('eText').textContent=win?'Утром солдатики выступят против Мышиного короля. Уровень 2 — кухня — в демо пока нет.':why;
+ $('eText').textContent=!win?why:fin?'Семь корон покатились по снегу, мыши разбежались по норкам. Рождество спасено, а Караганда спит спокойно.':'Солдатики на ногах. Но из-под ёлки уже доносится топот: идёт сам Мышиный король.';
+ nextLv=!win?LV:fin?0:1;$('againBtn').textContent=!win?'Заново':fin?'Играть сначала':'Финал →';
  $('ovEnd').hidden=false;$('hint').classList.remove('show');
  if(win){if(!playM('win',0.7))[523,659,784,1047].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.3,'triangle',0.12),i*140))}else if(!playM('lose',0.7))sfx.tone(260,0.8,'sawtooth',0.1,90)}
 
@@ -254,10 +291,13 @@ function draw(dt){
   if(m.rig&&m.rig.mixer){const ms=m.state==='chase'?SP.chase:m.state==='track'?SP.track:m.state==='patrol'?SP.patrol:m.state==='lure'&&m.t>=3?SP.track:0,n=m.state==='chase'?'run':'walk';setAnim(m.rig,n,ms?rateOf(m.rig,n,ms):0.05);m.rig.mixer.update(dt)}
   const ch=m.state==='chase';m.cone.material.color.setHex(ch?0xff5a4a:m.state==='track'?0xffb347:0xffe27a);m.cone.material.opacity=ch?0.42:0.3;
   m.cone.scale.setScalar(metel>0?0.5:1);m.ex.visible=ch;m.qu.visible=m.state==='track'||m.state==='lost'||m.state==='lure'}
+ if(king){const k=king;k.g.position.set(k.x,0,k.z);k.g.rotation.y=k.h;k.g.rotation.z=k.state==='slip'?Math.sin(clock*18)*0.25:0;
+  if(k.rig&&k.rig.mixer){const ks=k.state==='slip'?0:k.state==='charge'?SP.king*1.3:k.state==='rush'?SP.king*1.2:k.state==='track'?SP.king:SP.king*0.4;setAnim(k.rig,'walk',ks?rateOf(k.rig,'walk',ks):0);k.rig.mixer.update(dt)}
+  k.cone.material.opacity=k.state==='charge'?0.42:0.26;k.cone.scale.setScalar(metel>0?0.5:1);k.ex.visible=k.state==='charge';k.qu.visible=k.state==='rush'||k.state==='slip'}
  for(let i=0;i<MAXP;i++){const q=PR[i],a=q.seq<0?1:(clock-q.born)/q.life,s=q.seq<0||a>=1?0:Math.min(1,(1-a)*1.6);
   dummy.position.set(q.x,0.02,q.z);dummy.rotation.set(-Math.PI/2,0,-q.h);dummy.scale.set(s*(q.k||1),s*1.7*(q.k||1),s);dummy.updateMatrix();prMesh.setMatrixAt(i,dummy.matrix)}
  prMesh.instanceMatrix.needsUpdate=true;
- for(const s of soldiers){if(s.rig&&s.rig.mixer)s.rig.mixer.update(dt);if(s.mode==='wake'){s.t+=dt;const A=s.rig&&s.rig.actions.wake;if(!A||s.t>A.d/1.2+0.3)soldierLook(s,'stand')}
+ for(const s of soldiers){if(s.cheer>0){s.cheer-=dt;s.g.position.y=Math.abs(Math.sin(s.cheer*12))*0.5}else s.g.position.y=0;if(s.rig&&s.rig.mixer)s.rig.mixer.update(dt);if(s.mode==='wake'){s.t+=dt;const A=s.rig&&s.rig.actions.wake;if(!A||s.t>A.d/1.2+0.3)soldierLook(s,'stand')}
   if(s.awake){if(!s.rig){s.b.rotation.z*=0.88;s.b.position.y*=0.88}}else{s.ring.scale.setScalar(1+Math.sin(clock*3)*0.06);
   if(Math.abs(s.p-s.lp)>0.01){s.lp=s.p;s.prog.geometry.dispose();s.prog.geometry=new THREE.RingGeometry(0.85,1.0,40,1,0,Math.max(0.001,s.p*Math.PI*2))}}}
  for(const l of lures){l.sc=Math.min(1,l.sc+dt*4);l.g.scale.setScalar(l.life<0?Math.max(0.01,1+l.life*1.6):l.sc)}
@@ -265,7 +305,7 @@ function draw(dt){
  for(let i=0;i<flN;i++){flPos[i*3+1]-=dt*fs;flPos[i*3]+=dt*wind*(0.6+Math.sin(i)*0.4);if(flPos[i*3+1]<0){flPos[i*3+1]=9;flPos[i*3]=(Math.random()-0.5)*28}if(flPos[i*3]>14)flPos[i*3]-=28}
  flGeo.attributes.position.needsUpdate=true;flMat.size=metel>0?0.22:0.12;flMat.opacity=metel>0?0.95:0.55;
  if(state==='play'){
-  $('hSold').textContent=soldiers.filter(s=>s.awake).length+' из 3';$('hTime').textContent=fmt(timeLeft);$('pTime').classList.toggle('warn',timeLeft<20);
+  $('hSold').textContent=L.id==='king'?(king?king.crowns:0)+' из 3':soldiers.filter(s=>s.awake).length+' из 3';$('hTime').textContent=fmt(timeLeft);$('pTime').classList.toggle('warn',timeLeft<20);
   $('hMetel').textContent=metel>0?'сейчас':Math.ceil(metelNext)+' с';$('pMetel').classList.toggle('warn',metel>0||metelNext<4);
   $('hLure').textContent=lureN;$('hAlert').style.width=(alert*100).toFixed(0)+'%'}
 }
@@ -281,29 +321,29 @@ const sfx={ac:null,out:null,on:true,
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fr||1000;g.gain.value=v;s.connect(f);f.connect(g);g.connect(this.out);s.start()}};
 
 let last=performance.now(),acc=0,musT=0,note=0;
-const MUS={};['menu','stealth','chase','blizzard','win','lose'].forEach(k=>{const a=new Audio('assets/audio/'+k+'.mp3');a.preload='auto';a.loop=k==='menu'||k==='stealth'||k==='chase';a.volume=0;a.addEventListener('error',()=>{a.bad=true});MUS[k]=a});
+const MUS={};['menu','stealth','chase','blizzard','win','lose','boss','story'].forEach(k=>{const a=new Audio('assets/audio/'+k+'.mp3');a.preload='auto';a.loop=k==='menu'||k==='stealth'||k==='chase'||k==='boss'||k==='story';a.volume=0;a.addEventListener('error',()=>{a.bad=true});MUS[k]=a});
 const ok=k=>MUS[k]&&!MUS[k].bad;
 function playM(k,v){const a=MUS[k];if(!ok(k)||!sfx.on)return false;a.volume=v;try{a.currentTime=0;const pr=a.play();if(pr)pr.catch(()=>{})}catch(e){}return true}
 function stopAll(){for(const k in MUS)MUS[k].pause()}
 function fade(k,to,dt){const a=MUS[k];if(!ok(k))return;a.volume=Math.max(0,Math.min(1,a.volume+(to-a.volume)*Math.min(1,dt*3)))}
-function startMenuMusic(){if(state==='menu'&&MUS.menu.paused)playM('menu',0.5)}
+function startMenuMusic(){if(state==='menu'&&LV===0&&MUS.menu.paused)playM('menu',0.5)}
 addEventListener('pointerdown',startMenuMusic);addEventListener('keydown',startMenuMusic);
 const tune=[440,0,523,0,494,440,0,392,440,0,330,0,392,349,330,0];
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-last)/1000);last=now;
  if(state==='play'){acc+=dt;while(acc>=1/60&&state==='play'){update(1/60);acc-=1/60}
-  const chasing=mice.some(m=>m.state==='chase');fade('stealth',chasing?0.08:0.45,dt);fade('chase',chasing?0.55:0,dt);
-  if(!ok('stealth')){musT-=dt;if(musT<=0){const f=tune[note++%tune.length];if(f){sfx.tone(f,0.6,'sine',0.04);if(note%4===1)sfx.tone(f/2,1.2,'triangle',0.035)}musT=0.42}}}
+  if(L.id==='wake'){const chasing=mice.some(m=>m.state==='chase');fade('stealth',chasing?0.08:0.45,dt);fade('chase',chasing?0.55:0,dt)}
+  if(!ok(L.music)){musT-=dt;if(musT<=0){const f=tune[note++%tune.length];if(f){sfx.tone(f,0.6,'sine',0.04);if(note%4===1)sfx.tone(f/2,1.2,'triangle',0.035)}musT=0.42}}}
  else clock+=dt;
  draw(dt);renderer.render(scene,cam)}
 requestAnimationFrame(frame);
 
 $('playBtn').textContent='Загрузка…';
 loadModels(()=>{applyModels();reset();state='menu';$('hint').classList.remove('show');$('playBtn').textContent='Играть'});
-$('playBtn').addEventListener('click',()=>{sfx.init();try{sfx.ac&&sfx.ac.resume()}catch(e){}$('ovStart').hidden=true;reset();state='play';stopAll();playM('stealth',0.45);playM('chase',0);cv.focus()});
-$('againBtn').addEventListener('click',()=>{$('ovEnd').hidden=true;reset();state='play';stopAll();playM('stealth',0.45);playM('chase',0);cv.focus()});
+$('playBtn').addEventListener('click',()=>{sfx.init();try{sfx.ac&&sfx.ac.resume()}catch(e){}$('ovStart').hidden=true;startLevel(LV)});
+$('againBtn').addEventListener('click',()=>{if(nextLv!==LV||nextLv===0&&L.id==='king')showIntro(nextLv);else{$('ovEnd').hidden=true;startLevel(LV)}});
 $('lureBtn').addEventListener('click',placeLure);
 $('sneakBtn').addEventListener('click',()=>{sneakT=!sneakT;$('sneakBtn').classList.toggle('on',sneakT);$('sneakBtn').setAttribute('aria-pressed',sneakT)});
-$('muteBtn').addEventListener('click',()=>{sfx.on=!sfx.on;$('muteBtn').textContent='Звук: '+(sfx.on?'вкл':'выкл');if(!sfx.on)stopAll();else if(state==='play'){playM('stealth',0.45);playM('chase',0)}});
+$('muteBtn').addEventListener('click',()=>{sfx.on=!sfx.on;$('muteBtn').textContent='Звук: '+(sfx.on?'вкл':'выкл');if(!sfx.on)stopAll();else if(state==='play'){playM(L.music,0.45);if(L.id==='wake')playM('chase',0)}});
 addEventListener('keydown',e=>{if(state!=='play')return;if(e.code==='KeyE'){placeLure();e.preventDefault();return}
  if(/^(Arrow|Key[WASD]|Shift)/.test(e.code)){keys[e.code]=true;e.preventDefault()}});
 addEventListener('keyup',e=>{keys[e.code]=false});
