@@ -453,3 +453,83 @@ body[data-lv=king] .only-stealth{display:none!important}
 }
 .loadGo{background:radial-gradient(ellipse 55% 100% at 50% 100%,rgba(6,13,34,.92),rgba(6,13,34,0) 72%)}
 @media(max-width:700px){.loadGo{background:linear-gradient(0deg,rgba(6,13,34,.97) 55%,rgba(6,13,34,0))}}
+
+/* ===== итоги без скролла: фон не вылезает, карточка листается сама ===== */
+.ov.end{overflow:hidden}
+.ov.end .card{max-height:calc(100% - 24px);overflow:auto}
+
+/* ===== живые фоны: медленный наезд и отъезд ===== */
+@keyframes kb{0%{transform:scale(1) translate(0,0)}50%{transform:scale(1.09) translate(-1.2%,-.8%)}100%{transform:scale(1.04) translate(1%,.6%)}}
+.bgimg{animation:kb 26s ease-in-out infinite alternate;will-change:transform}
+.ov.load .bgimg{animation-duration:30s}
+.ov.end .bgimg{animation-duration:22s}
+
+/* ===== модальное окно: цель уровня и находки, игра на паузе ===== */
+.ov.modal{display:grid;place-items:center;padding:16px;background:rgba(5,9,26,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);z-index:11;animation:fadeIn .35s ease}
+.mdCard{width:min(560px,100%);padding:22px 26px 18px;background:rgba(8,16,40,.86);display:flex;flex-direction:column;align-items:center;gap:4px;max-height:calc(100% - 24px);overflow:auto}
+.mdIc{width:42px;height:42px;fill:none;stroke:var(--brass);stroke-width:2.6;stroke-linecap:round}
+.mdK{font-size:14px;font-weight:800;color:var(--brass)}
+.mdCard h2.mdT{margin:2px 0 6px;font-size:clamp(28px,4.2vw,42px)}
+.mdCard p.mdX{margin:0 0 6px;font-size:16px;line-height:1.5;color:#e3e9ff}
+.mdCard p.mdA{margin:0 0 14px;font-size:14px;font-weight:700;color:var(--felt)}
+.mdCard p.mdA:empty{display:none}
+#mdGo{min-width:220px}
+.mdHint{margin-top:6px}
+.ov.modal.egg .mdCard{border-color:rgba(224,176,79,.6);box-shadow:0 0 0 1px rgba(224,176,79,.25),0 20px 60px rgba(0,0,0,.5),0 0 60px rgba(242,193,78,.18)}
+.ov.modal.egg .mdIc{animation:eggSpin 1.2s ease-out}
+@keyframes eggSpin{from{transform:scale(.4) rotate(-40deg);opacity:0}}
+@media (max-height:500px) and (orientation:landscape){.mdCard{padding:12px 18px}.mdIc{display:none}.mdCard h2.mdT{font-size:24px}.mdCard p.mdX{font-size:13.5px}#mdGo{min-height:46px}}
+
+/* ===== кнопка «Включить музыку», если браузер не дал запустить её сам ===== */
+.musicHint{min-height:40px;padding:0 16px;border-radius:20px;border:1px solid rgba(234,217,181,.35);background:rgba(6,13,34,.6);color:var(--felt);font-weight:700;font-size:14px;animation:goP 2.2s ease-in-out infinite}
+.mCenter .musicHint{margin-top:-6px}
+@media (min-width:901px) and (min-height:760px){.mCenter .musicHint{position:absolute;left:50%;top:calc(100% + 14px);transform:translateX(-50%);margin:0;white-space:nowrap}}
+
+/* ===== всплывашка ===== */
+.toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));z-index:55;transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);
+ padding:10px 18px;border-radius:14px;background:rgba(8,16,40,.95);border:1px solid rgba(224,176,79,.55);color:var(--snow);font-weight:700;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:calc(100% - 24px);text-align:center}
+.toast.show{transform:translate(-50%,0)}
+
+/* ===== секретики: орешки, звёздочки, конфеты ===== */
+.secret{position:absolute;z-index:4;width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer;opacity:.55;transition:opacity .2s,transform .2s;animation:sway 3.4s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(255,214,120,.45))}
+.secret svg{width:100%;height:100%;display:block}
+.secret:hover,.secret:focus-visible{opacity:1;transform:scale(1.25)}
+.secret.got{animation:secretGot .6s ease-out forwards;pointer-events:none}
+@keyframes sway{0%,100%{rotate:-8deg}50%{rotate:8deg}}
+@keyframes secretGot{40%{transform:scale(1.8);opacity:1}100%{transform:scale(.2) translateY(-30px);opacity:0}}
+.drawer .secret{position:relative;display:inline-block;margin:6px 0 0 6px}
+.secGrid{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.secGrid span{width:30px;height:30px;opacity:.25;filter:grayscale(1)}
+.secGrid span.got{opacity:1;filter:none}
+.secGrid svg{width:100%;height:100%}
+
+/* ===== табы «Как играть» ===== */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tabs button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(234,217,181,.22);background:rgba(255,255,255,.04);font-weight:700;font-size:14px;color:var(--mute)}
+.tabs button.on{background:var(--lacquer);border-color:transparent;color:#fff}
+.ctlTable{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 12px}
+.ctlTable td{padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
+.ctlTable td:first-child{font-weight:700}
+.ctlTable kbd{font:700 12px/1.6 var(--ui);border:1px solid rgba(170,184,218,.4);border-radius:5px;padding:0 5px;color:var(--snow)}
+.howIntro{font-size:14.5px;color:#dfe6ff;margin:0 0 10px}
+
+/* ===== настройки ===== */
+.set h4{margin:16px 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(234,217,181,.22);background:rgba(255,255,255,.04);font-weight:700;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--lacquer);border-color:transparent;color:#fff}
+.setNote{font-size:13px;color:var(--mute);margin:6px 0 0}
+.rangeRow{display:grid;grid-template-columns:90px 1fr 40px;align-items:center;gap:10px;font-size:14px;margin:6px 0}
+.rangeRow input{accent-color:var(--brass);width:100%}
+.tog{display:flex;align-items:center;gap:10px;font-size:14.5px;min-height:36px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--lacquer)}
+.setReset{margin-top:18px}
+
+/* ===== соцсети в «Об игре» ===== */
+.soc{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.soc a{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:12px;border:1px solid rgba(224,176,79,.4);background:rgba(181,48,43,.18);color:var(--snow);text-decoration:none;font-weight:700;font-size:14.5px}
+.soc a:hover{border-color:var(--brass);background:rgba(181,48,43,.32)}
+.soc svg{width:20px;height:20px;fill:none;stroke:var(--brass);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* золотая звезда над Щелкунчиком — награда за все секретики (рисуется в 3D) */
+@media(min-width:901px){.drawer{border-top:1px solid var(--line);border-top-left-radius:16px}}

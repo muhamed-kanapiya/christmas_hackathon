@@ -93,6 +93,7 @@
           <button type="button" data-t="how" data-i18n="how">Как играть</button>
           <button type="button" data-t="records" data-i18n="records">Рекорды</button>
           <button type="button" data-t="about" data-i18n="about">Об игре</button>
+          <button type="button" data-t="settings" data-i18n="settings">Настройки</button>
           <button type="button" class="ic" id="menuSound">Звук: вкл</button>
         </nav>
       </div>
@@ -100,6 +101,7 @@
     <div class="mCenter">
       <div class="selDesc" id="selDesc" aria-live="polite"><span class="sdK" id="sdK"></span><span class="sdT" id="sdT"></span></div>
       <button class="big felt playBig" id="playBtn" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span id="playLbl">Играть</span></button>
+      <button class="musicHint ic" id="musicHint" type="button" hidden><svg aria-hidden="true"><use href="#i-snd"/></svg><span data-i18n="musicOn">Включить музыку</span></button>
     </div>
     <div class="tickets" id="tickets" aria-label="Уровни"></div>
     <aside class="drawer" id="drawer" hidden aria-labelledby="drawerTitle">
@@ -174,6 +176,18 @@
     </div>
     <button class="btn crSkip" id="crSkip" type="button" data-i18n="skip">Пропустить</button>
   </div>
+  <div class="ov modal" id="ovModal" hidden>
+    <div class="card mdCard" role="dialog" aria-modal="true" aria-labelledby="mdT">
+      <svg class="mdIc" viewBox="0 0 40 40" aria-hidden="true"><use href="#horn"/></svg>
+      <span class="mdK" id="mdK"></span>
+      <h2 class="mdT" id="mdT"></h2>
+      <p class="mdX" id="mdX"></p>
+      <p class="mdA" id="mdA"></p>
+      <button class="big felt ic" id="mdGo" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span id="mdGoL">Вперёд</span></button>
+      <span class="lHint mdHint" data-i18n="orEnter">или Enter</span>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
   <div class="glErr" id="glErr" hidden role="alert"><b id="glErrT">Графика перезапускается…</b><span id="glErrX"></span><button class="btn" type="button" id="glReload">Перезагрузить</button></div>
   <div class="joy" id="joy" aria-hidden="true"><i id="joyKnob"></i></div>
   <div class="wipe" id="wipe" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#horn"/></svg></div>
