@@ -199,7 +199,7 @@ function reset(){mice.forEach(m=>scene.remove(m.g));lures.forEach(l=>scene.remov
  $('hSoldL').textContent=L.id==='king'?'Короны короля':'Солдатики';
  hint(L.hint,7)}
 function startLevel(i){LV=i;reset();state='play';stopAll();playM(L.music,0.45);if(L.id==='wake')playM('chase',0);cv.focus()}
-function showIntro(i){LV=i;const d=LEVELS[i];$('sK').textContent=d.k;$('sTitle').textContent=d.title;$('sText').textContent=d.intro;$('playBtn').textContent=i?'В бой':'Играть';
+function showIntro(i){LV=i;const d=LEVELS[i];$('sBg').style.backgroundImage='url(assets/bg/'+(i?'boss':'start')+'.webp)';$('sK').textContent=d.k;$('sTitle').textContent=d.title;$('sText').textContent=d.intro;$('playBtn').textContent=i?'В бой':'Играть';
  $('ovEnd').hidden=true;$('ovStart').hidden=false;reset();state='menu';$('hint').classList.remove('show');stopAll();playM(i?'story':'menu',0.5)}
 
 const iceAt=(x,z)=>iceList.find(i=>!i.broken&&((x-i.x)/i.rx)**2+((z-i.z)/i.rz)**2<1)||null;
@@ -303,6 +303,7 @@ function finish(win,why){if(ended)return;ended=true;state='end';stopAll();$('fla
  $('eTime').textContent=fmt(tPlay);$('eSeen').textContent=spotted;$('eBest').textContent=best?fmt(best):'—';
  $('eText').textContent=!win?why:fin?'Семь корон покатились по снегу, мыши разбежались по норкам. Рождество спасено, а Караганда спит спокойно.':'Солдатики на ногах. Но из-под ёлки уже доносится топот: идёт сам Мышиный король.';
  nextLv=!win?LV:fin?0:1;$('againBtn').textContent=!win?'Заново':fin?'Играть сначала':'Финал →';
+ $('eBg').style.backgroundImage='url(assets/bg/'+(!win?'lose':fin?'win':'boss')+'.webp)';
  $('ovEnd').hidden=false;$('hint').classList.remove('show');
  if(win){if(!playM('win',0.7))[523,659,784,1047].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.3,'triangle',0.12),i*140))}else if(!playM('lose',0.7))sfx.tone(260,0.8,'sawtooth',0.1,90)}
 
@@ -361,7 +362,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-las
  draw(dt);renderer.render(scene,cam)}
 requestAnimationFrame(frame);
 
-$('playBtn').textContent='Загрузка…';
+$('playBtn').textContent='Загрузка…';$('sBg').style.backgroundImage='url(assets/bg/start.webp)';
 loadModels(()=>{applyModels();reset();state='menu';$('hint').classList.remove('show');$('playBtn').textContent='Играть'});
 $('playBtn').addEventListener('click',()=>{sfx.init();try{sfx.ac&&sfx.ac.resume()}catch(e){}$('ovStart').hidden=true;startLevel(LV)});
 $('againBtn').addEventListener('click',()=>{if(nextLv!==LV||nextLv===0&&L.id==='king')showIntro(nextLv);else{$('ovEnd').hidden=true;startLevel(LV)}});

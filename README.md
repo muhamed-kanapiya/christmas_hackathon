@@ -49,7 +49,8 @@
 | Диван, столик, книжный шкаф, цветок (`assets/models/kenney`) | [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0 |
 | Подарки, венки, носки, олень, пряник, леденец, игрушечный поезд, снеговик (`assets/models/holiday-kit`) | [Kenney Holiday Kit](https://kenney.nl/assets/holiday-kit) | CC0 |
 | Батарея, кубики, огоньки на стенах | собраны из примитивов в коде | свои |
-| Вид из окна (терриконы, дома) | нарисован в коде на canvas | свой |
+| Арты стартового экрана, финала, победы и поражения (`assets/bg`) | сгенерированы в [Higgsfield](https://higgsfield.ai) по нашим концепт-артам | права у команды по условиям сервиса |
+| Вид из окна в игре (терриконы, дома) | нарисован в коде на canvas | свой |
 | Звуки и музыка | синтезируются в коде через Web Audio API | свои |
 | Шрифт Rubik | [Google Fonts](https://fonts.google.com/specimen/Rubik) | OFL |
 
