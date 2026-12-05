@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Следы на снегу — рождественский стелс по мотивам «Щелкунчика» в Караганде</title>
+<title>Не оставляй следов — рождественский стелс по мотивам «Щелкунчика» в Караганде</title>
 <meta name="description" content="Браузерная игра: Щелкунчик крадётся по заснеженной Караганде, а мыши идут по его следам. 5 глав, 19 находок о Караганде и Казахстане, қазақша, русский, English.">
-<meta name="keywords" content="Щелкунчик, Мышиный король, браузерная игра, стелс, Караганда, Terricon Valley, геймдев хакатон, Қардағы іздер, Footprints in the Snow">
+<meta name="keywords" content="Щелкунчик, Мышиный король, браузерная игра, стелс, Караганда, Terricon Valley, геймдев хакатон, Із қалдырма, Leave No Trace, Следы на снегу">
 <meta name="author" content="Мухамед-Канапия, Алмаз Бисенбаев">
 <meta name="theme-color" content="#0e1a3a">
 <link rel="canonical" href="https://muhamed-kanapiya.github.io/christmas_hackathon/">
@@ -14,8 +14,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Следы на снегу">
-<meta property="og:title" content="Следы на снегу — рождественский стелс в Караганде">
+<meta property="og:site_name" content="Не оставляй следов">
+<meta property="og:title" content="Не оставляй следов — рождественский стелс в Караганде">
 <meta property="og:description" content="Щелкунчик крадётся по заснеженной Караганде, а мыши идут по его следам. Играй прямо в браузере.">
 <meta property="og:url" content="https://muhamed-kanapiya.github.io/christmas_hackathon/">
 <meta property="og:image" content="https://muhamed-kanapiya.github.io/christmas_hackathon/og.jpg">
@@ -26,10 +26,10 @@
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Следы на снегу — рождественский стелс в Караганде">
+<meta name="twitter:title" content="Не оставляй следов — рождественский стелс в Караганде">
 <meta name="twitter:description" content="Щелкунчик крадётся по заснеженной Караганде, а мыши идут по его следам.">
 <meta name="twitter:image" content="https://muhamed-kanapiya.github.io/christmas_hackathon/og.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Следы на снегу","alternateName":["Қардағы іздер","Footprints in the Snow"],"url":"https://muhamed-kanapiya.github.io/christmas_hackathon/","image":"https://muhamed-kanapiya.github.io/christmas_hackathon/og.jpg","description":"Рождественский стелс по мотивам сказки Гофмана «Щелкунчик и Мышиный король»: зимняя ночь в Караганде, где следы на снегу выдают героя.","genre":["Stealth","Adventure"],"gamePlatform":"Web browser","applicationCategory":"Game","playMode":"SinglePlayer","inLanguage":["kk","ru","en"],"isAccessibleForFree":true,"datePublished":"2026-12-06","author":[{"@type":"Person","name":"Мухамед-Канапия"},{"@type":"Person","name":"Алмаз Бисенбаев"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Не оставляй следов","alternateName":["Із қалдырма","Leave No Trace"],"url":"https://muhamed-kanapiya.github.io/christmas_hackathon/","image":"https://muhamed-kanapiya.github.io/christmas_hackathon/og.jpg","description":"Рождественский стелс по мотивам сказки Гофмана «Щелкунчик и Мышиный король»: зимняя ночь в Караганде, где следы на снегу выдают героя.","genre":["Stealth","Adventure"],"gamePlatform":"Web browser","applicationCategory":"Game","playMode":"SinglePlayer","inLanguage":["kk","ru","en"],"isAccessibleForFree":true,"datePublished":"2026-12-06","author":[{"@type":"Person","name":"Мухамед-Канапия"},{"@type":"Person","name":"Алмаз Бисенбаев"}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@
   <symbol id="horn" viewBox="0 0 40 40"><path d="M20 36V21M20 21C21 8 34 8 32 19c-1 5-7 4-5-1M20 21C19 8 6 8 8 19c1 5 7 4 5-1"/></symbol>
 </defs></svg>
 <noscript><p style="padding:24px;color:#fff">Для игры нужен JavaScript. / Ойын үшін JavaScript керек. / The game needs JavaScript.</p></noscript>
-<main class="game" id="game" aria-label="Игра «Следы на снегу»">
+<main class="game" id="game" aria-label="Игра «Не оставляй следов»">
   <canvas id="cv" tabindex="0"></canvas>
   <div class="flash" id="flash"></div>
   <div class="frost" id="frost" aria-hidden="true"></div>
@@ -80,7 +80,7 @@
     <div class="bgimg" id="sBg"><video id="sVid" muted loop playsinline autoplay preload="auto"></video></div>
     <header class="mTop">
       <div class="brand">
-        <h1 class="logo" data-i18n="title">Следы на снегу</h1>
+        <h1 class="logo" data-i18n="title">Не оставляй следов</h1>
         <p class="sub"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#horn"/></svg><span data-i18n="sub">Рождественская ночь в Караганде</span></p>
       </div>
       <div class="mRight">
