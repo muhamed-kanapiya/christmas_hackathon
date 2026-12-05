@@ -64,6 +64,7 @@
   </div>
   <div class="goal"><span id="goal">Разбуди солдатиков</span><b id="goalN">0 из 3</b></div>
   <div class="hint" id="hint" role="status"></div>
+  <div class="objCard" id="objCard" aria-live="polite"><span class="objK" id="objK"></span><b class="objT" id="objT"></b><p class="objX" id="objX"></p><p class="objA" id="objA"></p></div>
   <div class="eggCard" id="eggCard" aria-live="polite">
     <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#horn"/></svg>
     <div><span id="eggK">Находка</span><b id="eggT"></b><p id="eggX"></p></div>
@@ -163,6 +164,17 @@
     <div class="bars" aria-hidden="true"><i></i><i></i></div>
     <div class="skip"><span data-i18n="tapSkip">Enter или касание — пропустить</span></div>
   </div>
+  <div class="ov credits" id="ovCredits" hidden>
+    <div class="crBg" id="crA"></div><div class="crBg" id="crB"></div>
+    <div class="crShade" aria-hidden="true"></div>
+    <div class="crView"><div class="crRoll" id="crRoll"></div></div>
+    <div class="crEndBox" id="crEndBox" hidden>
+      <p class="crEndT" id="crEndT"></p>
+      <div class="endBtns"><button class="big felt ic" id="crMenu" type="button"><svg aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="menu">В меню</span></button></div>
+    </div>
+    <button class="btn crSkip" id="crSkip" type="button" data-i18n="skip">Пропустить</button>
+  </div>
+  <div class="glErr" id="glErr" hidden role="alert"><b id="glErrT">Графика перезапускается…</b><span id="glErrX"></span><button class="btn" type="button" id="glReload">Перезагрузить</button></div>
   <div class="joy" id="joy" aria-hidden="true"><i id="joyKnob"></i></div>
   <div class="wipe" id="wipe" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#horn"/></svg></div>
 </main>

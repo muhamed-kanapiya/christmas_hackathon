@@ -14,7 +14,9 @@ button:disabled{cursor:default;opacity:.75}
 
 .game{position:fixed;inset:0;overflow:hidden;background:var(--deep)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
-#snowfx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+#snowfx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50;transition:opacity .5s}
+#snowfx.off{opacity:0}
+[hidden]{display:none!important}
 
 /* войлочные заплатки */
 .felt{background:var(--lacquer);border:0;color:#fff;outline:var(--stitch);outline-offset:-6px;box-shadow:0 6px 0 #7d1f1b,0 12px 26px rgba(0,0,0,.35)}
@@ -165,8 +167,13 @@ body[data-lv=king] .only-stealth{display:none!important}
 
 /* пауза и финал уровня */
 .ov.dim{display:grid;place-items:center;padding:16px;background:rgba(5,9,26,.8);backdrop-filter:blur(3px)}
-.ov.end{display:grid;place-items:center;padding:16px}
-.ov.end::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(6,13,34,.5)}
+.ov.end{display:grid;place-items:end center;padding:16px 16px max(4vh,16px);overflow:auto}
+.ov.end::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(6,13,34,.9) 0%,rgba(6,13,34,.35) 42%,rgba(6,13,34,0) 70%)}
+.ov.end .card{width:min(640px,100%);background:rgba(8,16,40,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:20px 26px 22px}
+.ov.end .card h2{font-size:clamp(30px,4vw,42px);margin:2px 0 4px}
+.ov.end .stars{font-size:30px;margin:0 0 6px!important}
+.ov.end .stats{margin-bottom:10px}
+.ov.end .card p{margin-bottom:14px}
 .card{position:relative;z-index:2;width:min(520px,100%);text-align:center;background:rgba(10,20,50,.92);backdrop-filter:blur(4px);border:1px solid var(--line);border-radius:20px;padding:26px 24px;box-shadow:0 20px 60px rgba(0,0,0,.45);outline:1px dashed rgba(234,217,181,.25);outline-offset:-9px}
 .card h2{font-family:var(--display);font-weight:400;margin:4px 0 8px;font-size:clamp(34px,5vw,46px);line-height:1.05}
 .card p{margin:0 0 18px;color:#cfd8f3}
@@ -374,3 +381,75 @@ body[data-lv=king] .only-stealth{display:none!important}
  .ctrl .btn{min-width:50px;min-height:50px;padding:0 12px;gap:6px}
  .ctrl .btn svg{width:24px;height:24px}
 }
+
+/* ===== экран загрузки: воздух вокруг кнопки «Начать» ===== */
+.loadIn .howList{margin-bottom:8px}
+.loadGo{margin-top:18px;padding:18px 0 10px;gap:12px}
+.steps{margin-top:4px}
+
+/* ===== карточка цели в начале уровня ===== */
+.objCard{position:absolute;left:50%;top:22%;z-index:6;width:min(560px,calc(100% - 32px));transform:translate(-50%,-12px) scale(.96);opacity:0;pointer-events:none;text-align:center;
+ padding:18px 26px 20px;border-radius:20px;background:rgba(6,13,34,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(224,176,79,.45);
+ outline:1px dashed rgba(234,217,181,.28);outline-offset:-8px;box-shadow:0 18px 50px rgba(0,0,0,.45);transition:opacity .45s ease,transform .45s ease}
+.objCard.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.objK{display:block;font-size:14px;font-weight:800;color:var(--brass)}
+.objT{display:block;font-family:var(--display);font-weight:400;font-size:clamp(28px,4.2vw,44px);line-height:1.1;margin:4px 0 8px;color:var(--snow)}
+.objX{margin:0 0 6px;font-size:16px;line-height:1.45;color:#e3e9ff}
+.objA{margin:0;font-size:14px;color:var(--felt);font-weight:700}
+@media(max-width:700px){.objCard{top:16%;padding:14px 16px}.objX{font-size:14px}.objA{font-size:13px}}
+@media (max-height:500px) and (orientation:landscape){.objCard{top:14%;padding:10px 16px}.objT{font-size:24px;margin:2px 0 4px}.objX{font-size:13px;margin-bottom:2px}.objA{font-size:12px}}
+
+/* ===== финальные титры ===== */
+.ov.credits{background:#03060f;overflow:hidden;z-index:12}
+.crBg{position:absolute;inset:-4%;background:#03060f center/cover no-repeat;opacity:0;transition:opacity 2s ease;filter:saturate(.95) brightness(.7)}
+.crBg.on{opacity:1;animation:shotKb 9s linear forwards;--s0:1.12;--s1:1.0}
+.crShade{position:absolute;inset:0;background:radial-gradient(ellipse 60% 85% at 50% 50%,rgba(3,6,15,.72),rgba(3,6,15,.35) 75%),linear-gradient(0deg,rgba(3,6,15,.8),transparent 30%,transparent 70%,rgba(3,6,15,.8))}
+.crView{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
+.crRoll{position:absolute;left:50%;top:100%;width:min(640px,88vw);transform:translateX(-50%);text-align:center;will-change:transform}
+.crRoll.go{animation:roll var(--dur,46s) linear forwards}
+@keyframes roll{to{transform:translate(-50%,calc(-100% - 100vh))}}
+.crWin{padding:6vh 0 10vh}
+.crWin svg{width:70px;height:70px;fill:none;stroke:var(--brass);stroke-width:2.6;stroke-linecap:round}
+.crWin h2{font-family:var(--display);font-weight:400;font-size:clamp(54px,9vw,110px);line-height:1;margin:8px 0 10px;color:var(--brass);text-shadow:0 0 40px rgba(242,193,78,.45),0 4px 30px rgba(0,0,0,.8)}
+.crWin p{font-size:clamp(18px,2.2vw,24px);color:var(--felt);margin:0 0 18px;text-shadow:0 2px 14px rgba(0,0,0,.9)}
+.crStats{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.crStats b{display:block;color:var(--snow);font-size:26px;font-weight:800}
+.crLogo{font-family:var(--display);font-weight:400;font-size:clamp(40px,6vw,72px);line-height:1.05;margin:0 0 12vh;color:var(--snow);text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.crSec{margin:0 0 9vh}
+.crSec h3{font-size:14px;font-weight:800;color:var(--brass);margin:0 0 12px}
+.crSec p{margin:0 0 12px;font-size:clamp(17px,2vw,21px);line-height:1.45;color:#eef2ff;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.crSec p b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(24px,3vw,32px);color:var(--snow)}
+.crSec p span{color:var(--felt);font-size:.88em}
+.crThanks{font-family:var(--display);font-size:clamp(34px,5vw,58px);line-height:1.15;color:var(--snow);margin:14vh 0 0;padding-bottom:6vh;text-shadow:0 0 30px rgba(242,193,78,.35)}
+.crThanks small{display:block;font-family:var(--ui);font-size:clamp(16px,2vw,20px);color:var(--felt);margin-top:12px}
+.crSkip{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:3;background:rgba(6,13,34,.6)}
+.crEndBox{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:16px;text-align:center;animation:fadeIn 1s ease}
+.crEndT{font-family:var(--display);font-size:clamp(34px,5vw,58px);line-height:1.15;margin:0;color:var(--snow);text-shadow:0 0 30px rgba(242,193,78,.35),0 4px 30px rgba(0,0,0,.8)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}}
+
+/* ===== ошибка графики ===== */
+.glErr{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;width:min(520px,calc(100% - 24px));display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;
+ padding:14px 16px;border-radius:14px;background:rgba(40,10,14,.94);border:1px solid rgba(224,67,58,.6);font-size:14px}
+.glErr span{color:#f3d3cf;word-break:break-word}
+/* центр меню не сжимается в ноль на низких экранах: лучше прокрутка, чем пропавшая кнопка */
+.mCenter>*{flex-shrink:0}
+@media(max-width:900px){.mCenter{min-height:auto}.ov.menu{grid-template-rows:auto auto auto;align-content:start;gap:18px}}
+@media(max-width:900px) and (min-height:760px){.ov.menu{align-content:space-between}}
+/* загрузка на невысоких экранах: компактнее, а кнопка внизу на тёмной подложке и не наезжает на карточки */
+.loadGo{background:linear-gradient(0deg,rgba(6,13,34,.96) 62%,rgba(6,13,34,0))}
+@media (min-width:701px) and (max-height:860px) and (min-height:501px){
+ .loadIn h2{font-size:clamp(32px,4.4vw,48px)}.roadWrap{max-width:700px}.story{font-size:15px;margin-bottom:10px;line-height:1.45}
+ .loadIn .howList li{padding:10px 12px}.loadIn .howList svg{width:26px;height:26px;margin-bottom:2px}.loadIn .howList b{font-size:15px}.loadIn .howList span{font-size:12.5px;line-height:1.35}
+ .loadGo{margin-top:10px;padding-top:14px}#lGo{min-height:64px;font-size:23px}
+}
+@media (max-height:500px) and (orientation:landscape){
+ .roadWrap{max-width:430px}.loadIn h2{font-size:28px}
+ .story{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:80ch}
+ .loadGo{margin-top:6px;padding-top:10px}
+}
+@media (max-height:500px) and (orientation:landscape){
+ .loadIn .howList span{display:none}.loadIn .howList li{flex-direction:row;align-items:center;gap:6px;padding:6px 8px}.loadIn .howList svg{width:20px;height:20px;flex:none;margin:0}.loadIn .howList b{font-size:12px;line-height:1.2}
+ .ov.load .steps{display:none}.roadWrap{max-width:380px;margin-bottom:0}.loadIn h2{margin-bottom:0}
+}
+.loadGo{background:radial-gradient(ellipse 55% 100% at 50% 100%,rgba(6,13,34,.92),rgba(6,13,34,0) 72%)}
+@media(max-width:700px){.loadGo{background:linear-gradient(0deg,rgba(6,13,34,.97) 55%,rgba(6,13,34,0))}}
