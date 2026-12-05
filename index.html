@@ -3,8 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Следы на снегу</title>
-<meta name="description" content="Рождественский стелс по мотивам «Щелкунчика»: зимняя ночь в Караганде, где следы на снегу выдают героя.">
+<title>Следы на снегу — рождественский стелс по мотивам «Щелкунчика» в Караганде</title>
+<meta name="description" content="Браузерная игра: Щелкунчик крадётся по заснеженной Караганде, а мыши идут по его следам. 5 глав, 17 находок о Караганде и Казахстане, қазақша, русский, English.">
+<meta name="keywords" content="Щелкунчик, Мышиный король, браузерная игра, стелс, Караганда, Terricon Valley, геймдев хакатон, Қардағы іздер, Footprints in the Snow">
+<meta name="author" content="Мухамед-Канапия, Алмаз Бисенбаев">
+<meta name="theme-color" content="#0e1a3a">
+<link rel="canonical" href="https://muhamed-kanapiya.github.io/christmas_hackathon/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Следы на снегу">
+<meta property="og:title" content="Следы на снегу — рождественский стелс в Караганде">
+<meta property="og:description" content="Щелкунчик крадётся по заснеженной Караганде, а мыши идут по его следам. Играй прямо в браузере.">
+<meta property="og:url" content="https://muhamed-kanapiya.github.io/christmas_hackathon/">
+<meta property="og:image" content="https://muhamed-kanapiya.github.io/christmas_hackathon/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Щелкунчик у новогодней ёлки, за окном Караганда">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="kk_KZ">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Следы на снегу — рождественский стелс в Караганде">
+<meta name="twitter:description" content="Щелкунчик крадётся по заснеженной Караганде, а мыши идут по его следам.">
+<meta name="twitter:image" content="https://muhamed-kanapiya.github.io/christmas_hackathon/og.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Следы на снегу","alternateName":["Қардағы іздер","Footprints in the Snow"],"url":"https://muhamed-kanapiya.github.io/christmas_hackathon/","image":"https://muhamed-kanapiya.github.io/christmas_hackathon/og.jpg","description":"Рождественский стелс по мотивам сказки Гофмана «Щелкунчик и Мышиный король»: зимняя ночь в Караганде, где следы на снегу выдают героя.","genre":["Stealth","Adventure"],"gamePlatform":"Web browser","applicationCategory":"Game","playMode":"SinglePlayer","inLanguage":["kk","ru","en"],"isAccessibleForFree":true,"datePublished":"2026-12-06","author":[{"@type":"Person","name":"Мухамед-Канапия"},{"@type":"Person","name":"Алмаз Бисенбаев"}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -13,8 +38,17 @@
 <body data-lv="wake">
 <canvas id="snowfx" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9M10 19v-5h4v5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-sneak" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="8" cy="15" rx="3" ry="4.4"/><ellipse cx="7.6" cy="8.6" rx="2" ry="1.8"/><ellipse cx="16" cy="11" rx="3" ry="4.4"/><ellipse cx="16.4" cy="4.6" rx="2" ry="1.8"/></g></symbol>
+  <symbol id="i-snowman" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="16" r="5"/><circle cx="12" cy="7.5" r="3.5"/></g><path d="M9 4h6M10 4V1.8h4V4" stroke="currentColor" stroke-width="1.8" fill="none"/></symbol>
   <symbol id="horn" viewBox="0 0 40 40"><path d="M20 36V21M20 21C21 8 34 8 32 19c-1 5-7 4-5-1M20 21C19 8 6 8 8 19c1 5 7 4 5-1"/></symbol>
 </defs></svg>
+<noscript><p style="padding:24px;color:#fff">Для игры нужен JavaScript. / Ойын үшін JavaScript керек. / The game needs JavaScript.</p></noscript>
 <main class="game" id="game" aria-label="Игра «Следы на снегу»">
   <canvas id="cv" tabindex="0"></canvas>
   <div class="flash" id="flash"></div>
@@ -33,10 +67,10 @@
     <div><span id="eggK">Находка</span><b id="eggT"></b><p id="eggX"></p></div>
   </div>
   <div class="ctrl">
-    <button class="btn" id="menuBtn" type="button"><span data-i18n="pause">Пауза</span><small>Esc</small></button>
-    <button class="btn" id="muteBtn" type="button">Звук: вкл</button>
-    <button class="btn only-stealth" id="sneakBtn" type="button" aria-pressed="false"><span data-i18n="sneak">Красться</span><small>Shift</small></button>
-    <button class="btn felt" id="lureBtn" type="button"><span data-i18n="lure">Снеговик</span><small>E</small></button>
+    <button class="btn ic" id="menuBtn" type="button"><svg aria-hidden="true"><use href="#i-pause"/></svg><span data-i18n="pause">Пауза</span><small>Esc</small></button>
+    <button class="btn ic" id="muteBtn" type="button">Звук: вкл</button>
+    <button class="btn ic only-stealth" id="sneakBtn" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-sneak"/></svg><span data-i18n="sneak">Красться</span><small>Shift</small></button>
+    <button class="btn felt ic" id="lureBtn" type="button"><svg aria-hidden="true"><use href="#i-snowman"/></svg><span data-i18n="lure">Снеговик</span><small>E</small></button>
   </div>
 
   <div class="ov menu" id="ovStart">
@@ -55,13 +89,14 @@
           <button type="button" data-t="how" data-i18n="how">Как играть</button>
           <button type="button" data-t="records" data-i18n="records">Рекорды</button>
           <button type="button" data-t="about" data-i18n="about">Об игре</button>
-          <button type="button" id="menuSound">Звук: вкл</button>
+          <button type="button" class="ic" id="menuSound">Звук: вкл</button>
         </nav>
       </div>
     </header>
     <div class="mBottom">
+      <p class="selDesc" id="selDesc" aria-live="polite"></p>
+      <button class="big felt playBig" id="playBtn" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span id="playLbl">Играть</span></button>
       <div class="tickets" id="tickets" aria-label="Уровни"></div>
-      <button class="big felt" id="playBtn" type="button">Играть</button>
     </div>
     <aside class="drawer" id="drawer" hidden aria-labelledby="drawerTitle">
       <div class="drawerHead"><h2 id="drawerTitle">Как играть</h2><button class="btn" id="drawerX" type="button" data-i18n="close">Закрыть</button></div>
@@ -90,9 +125,9 @@
       <h2 data-i18n="pause">Пауза</h2>
       <p data-i18n="pauseText">Мыши замерли. Ночь подождёт.</p>
       <div class="pauseBtns">
-        <button class="big felt" id="resumeBtn" type="button" data-i18n="resume">Продолжить</button>
-        <button class="btn" id="restartBtn" type="button" data-i18n="restart">Начать уровень заново</button>
-        <button class="btn" id="toMenuBtn" type="button" data-i18n="toMenu">Выйти в меню</button>
+        <button class="big felt ic" id="resumeBtn" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="resume">Продолжить</span></button>
+        <button class="btn ic" id="restartBtn" type="button"><svg aria-hidden="true"><use href="#i-restart"/></svg><span data-i18n="restart">Начать уровень заново</span></button>
+        <button class="btn ic" id="toMenuBtn" type="button"><svg aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="toMenu">Выйти в меню</span></button>
       </div>
     </div>
   </div>
@@ -112,7 +147,7 @@
       <p id="eText"></p>
       <div class="endBtns">
         <button class="big felt" id="againBtn" type="button">Заново</button>
-        <button class="btn" id="endMenuBtn" type="button" data-i18n="menu">В меню</button>
+        <button class="btn ic" id="endMenuBtn" type="button"><svg aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="menu">В меню</span></button>
       </div>
     </div>
   </div>
