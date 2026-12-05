@@ -94,6 +94,23 @@ function snowman(){const g=new THREE.Group();
  g.add(mesh(new THREE.CylinderGeometry(0.2,0.22,0.3,12),M.black,0,1.92,0));return g}
 
 const heroG=nutcracker();scene.add(heroG);
+const MODELS={},MODEL_LIST={hero:['assets/models/nutcracker.glb',2.2],mouse:['assets/models/mouse.glb',1.6],soldier:['assets/models/soldier.glb',1.9],tree:['assets/models/tree.glb',3.6]};
+let heroMixer=null;
+function modelBox(obj){obj.updateMatrixWorld(true);const b=new THREE.Box3();let skinned=false;
+ obj.traverse(o=>{if(o.isBone){skinned=true;const v=new THREE.Vector3();o.getWorldPosition(v);b.expandByPoint(v)}});
+ if(!skinned)return new THREE.Box3().setFromObject(obj);b.max.y+=(b.max.y-b.min.y)*0.12;return b}
+function fitModel(obj,h){const b=modelBox(obj),sz=new THREE.Vector3();b.getSize(sz);obj.scale.multiplyScalar(h/(sz.y||1));
+ const b2=modelBox(obj),c=new THREE.Vector3();b2.getCenter(c);obj.position.x-=c.x;obj.position.z-=c.z;obj.position.y-=b2.min.y;
+ let rig=false;obj.traverse(o=>{if(o.isBone)rig=true;if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+ const w=new THREE.Group(),r=new THREE.Group();r.rotation.y=rig?Math.PI:0;r.add(obj);w.add(r);return w}
+function makeModel(k){const g=MODELS[k];if(!g)return null;const sc=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(g.scene):g.scene.clone();
+ const w=fitModel(sc,MODEL_LIST[k][1]);let mixer=null;if(g.animations&&g.animations.length){mixer=new THREE.AnimationMixer(sc);mixer.clipAction(g.animations[0]).play()}return{w,mixer}}
+const clearKids=o=>{while(o.children.length)o.remove(o.children[0])};
+function loadModels(done){if(!THREE.GLTFLoader){done();return}const L=new THREE.GLTFLoader(),keys=Object.keys(MODEL_LIST);let left=keys.length;
+ keys.forEach(k=>L.load(MODEL_LIST[k][0],g=>{MODELS[k]=g;if(--left===0)done()},undefined,()=>{if(--left===0)done()}))}
+function applyModels(){const h=makeModel('hero');if(h){clearKids(heroG);heroG.add(h.w);heroMixer=h.mixer}
+ const t=makeModel('tree');if(t){clearKids(tree);tree.add(t.w)}
+ for(const s of soldiers){const m=makeModel('soldier');if(m){clearKids(s.b);s.b.add(m.w)}}}
 const prMesh=new THREE.InstancedMesh(new THREE.CircleGeometry(0.13,10),new THREE.MeshBasicMaterial({color:0x5c74b0}),MAXP);scene.add(prMesh);
 const PR=[];for(let i=0;i<MAXP;i++)PR.push({x:0,z:0,h:0,born:-99,life:0,seq:-1});
 const dummy=new THREE.Object3D();
@@ -116,11 +133,11 @@ function reset(){mice.forEach(m=>scene.remove(m.g));lures.forEach(l=>scene.remov
  p={x:0,z:7.6,vx:0,vz:0,h:Math.PI};PR.forEach(q=>{q.born=-99;q.seq=-1});seq=0;stepAcc=0;alert=0;timeLeft=DAWN;metelNext=30;metel=0;lureN=2;spotted=0;
  warned=false;done={};ended=false;tPlay=0;clock=0;
  soldiers.forEach(s=>{s.p=0;s.awake=false;s.b.rotation.z=Math.PI/2;s.b.position.set(0,0.3,0);s.ring.visible=true;s.lp=-1});
- PATHS.forEach((path,i)=>{const g=mouseMesh();scene.add(g);
+ PATHS.forEach((path,i)=>{const mm=makeModel('mouse'),g=mm?mm.w:mouseMesh();scene.add(g);
   const cone=new THREE.Mesh(new THREE.CircleGeometry(RANGE,24,-FOV/2,FOV),new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:0.3,depthWrite:false}));
   cone.rotation.x=-Math.PI/2;const cg=new THREE.Group();cg.rotation.y=-Math.PI/2;cg.position.y=0.04;cg.add(cone);g.add(cg);
   const ex=label('!','#e0433a'),qu=label('?','#f2c14e');g.add(ex);g.add(qu);
-  mice.push({x:path[0][0],z:path[0][1],h:0,r:0.45,path,wi:1,state:'patrol',t:0,cur:-1,lx:0,lz:0,lost:0,scan:i*0.07,g,cone,ex,qu,lure:null,ph:Math.random()*6})});
+  mice.push({x:path[0][0],z:path[0][1],h:0,r:0.45,path,wi:1,state:'patrol',t:0,cur:-1,lx:0,lz:0,lost:0,scan:i*0.07,g,cone,ex,qu,lure:null,ph:Math.random()*6,mixer:mm&&mm.mixer})});
  hint('Разбуди трёх солдатиков в золотых кругах. Иди: WASD или стрелки, на телефоне тяни пальцем.',6)}
 
 const onIce=(x,z)=>((x-ICE.x)/ICE.rx)**2+((z-ICE.z)/ICE.rz)**2<1;
@@ -164,7 +181,7 @@ function update(dt){
   if(seq===8)hint('Видишь? За тобой остаются следы. Мыши идут по следам, а не только смотрят.',5)}}
 
  metelNext-=dt;if(metelNext<4&&!warned){warned=true;hint('Метель через 3 секунды: заметёт все следы и ослепит мышей.',3)}
- if(metelNext<=0){metel=3;metelNext=25;warned=false;PR.forEach(q=>q.seq=-1);sfx.noise(2.2,0.18,700);
+ if(metelNext<=0){metel=3;metelNext=25;warned=false;PR.forEach(q=>q.seq=-1);if(!playM('blizzard',0.6))sfx.noise(2.2,0.18,700);
   for(const m of mice)if(m.state==='track'){m.state='lost';m.t=2}}
  metel=Math.max(0,metel-dt);
  const rng=RANGE*(metel>0?0.5:1);
@@ -200,7 +217,7 @@ function update(dt){
 }
 
 function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function finish(win,why){if(ended)return;ended=true;state='end';$('flash').classList.remove('on');
+function finish(win,why){if(ended)return;ended=true;state='end';stopAll();$('flash').classList.remove('on');
  const stars=win?(spotted===0?3:spotted<=2?2:1):0;let best=null;
  if(win){try{best=+localStorage.getItem('st_best')||0;if(!best||tPlay<best){best=tPlay;localStorage.setItem('st_best',tPlay)}}catch(e){best=tPlay}}
  $('eTitle').textContent=win?'Армия проснулась':'Не вышло';
@@ -208,11 +225,13 @@ function finish(win,why){if(ended)return;ended=true;state='end';$('flash').class
  $('eTime').textContent=fmt(tPlay);$('eSeen').textContent=spotted;$('eBest').textContent=best?fmt(best):'—';
  $('eText').textContent=win?'Утром солдатики выступят против Мышиного короля. Уровень 2 — кухня — в демо пока нет.':why;
  $('ovEnd').hidden=false;$('hint').classList.remove('show');
- if(win)[523,659,784,1047].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.3,'triangle',0.12),i*140));else sfx.tone(260,0.8,'sawtooth',0.1,90)}
+ if(win){if(!playM('win',0.7))[523,659,784,1047].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.3,'triangle',0.12),i*140))}else if(!playM('lose',0.7))sfx.tone(260,0.8,'sawtooth',0.1,90)}
 
 function draw(dt){
- if(p){heroG.position.set(p.x,Math.abs(Math.sin(clock*10))*0.06*Math.min(1,Math.hypot(p.vx,p.vz)),p.z);heroG.rotation.y=p.h}
- for(const m of mice){m.g.position.set(m.x,Math.abs(Math.sin(clock*11+m.ph))*0.06,m.z);m.g.rotation.y=m.h;
+ if(p){const hs=Math.hypot(p.vx,p.vz);heroG.position.set(p.x,heroMixer?0:Math.abs(Math.sin(clock*10))*0.06*Math.min(1,hs),p.z);heroG.rotation.y=p.h;
+  if(heroMixer){heroMixer.timeScale=hs>0.4?Math.min(1.8,hs/2.4):0;heroMixer.update(dt)}}
+ for(const m of mice){m.g.position.set(m.x,m.mixer?0:Math.abs(Math.sin(clock*11+m.ph))*0.06,m.z);m.g.rotation.y=m.h;
+  if(m.mixer){m.mixer.timeScale=m.state==='chase'?1.7:m.state==='lost'?0.15:m.state==='track'?1.3:1;m.mixer.update(dt)}
   const ch=m.state==='chase';m.cone.material.color.setHex(ch?0xff5a4a:m.state==='track'?0xffb347:0xffe27a);m.cone.material.opacity=ch?0.42:0.3;
   m.cone.scale.setScalar(metel>0?0.5:1);m.ex.visible=ch;m.qu.visible=m.state==='track'||m.state==='lost'||m.state==='lure'}
  for(let i=0;i<MAXP;i++){const q=PR[i],a=q.seq<0?1:(clock-q.born)/q.life,s=q.seq<0||a>=1?0:Math.min(1,(1-a)*1.6);
@@ -241,18 +260,28 @@ const sfx={ac:null,out:null,on:true,
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fr||1000;g.gain.value=v;s.connect(f);f.connect(g);g.connect(this.out);s.start()}};
 
 let last=performance.now(),acc=0,musT=0,note=0;
+const MUS={};['menu','stealth','chase','blizzard','win','lose'].forEach(k=>{const a=new Audio('assets/audio/'+k+'.mp3');a.preload='auto';a.loop=k==='menu'||k==='stealth'||k==='chase';a.volume=0;a.addEventListener('error',()=>{a.bad=true});MUS[k]=a});
+const ok=k=>MUS[k]&&!MUS[k].bad;
+function playM(k,v){const a=MUS[k];if(!ok(k)||!sfx.on)return false;a.volume=v;try{a.currentTime=0;const pr=a.play();if(pr)pr.catch(()=>{})}catch(e){}return true}
+function stopAll(){for(const k in MUS)MUS[k].pause()}
+function fade(k,to,dt){const a=MUS[k];if(!ok(k))return;a.volume=Math.max(0,Math.min(1,a.volume+(to-a.volume)*Math.min(1,dt*3)))}
+function startMenuMusic(){if(state==='menu'&&MUS.menu.paused)playM('menu',0.5)}
+addEventListener('pointerdown',startMenuMusic);addEventListener('keydown',startMenuMusic);
 const tune=[440,0,523,0,494,440,0,392,440,0,330,0,392,349,330,0];
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-last)/1000);last=now;
  if(state==='play'){acc+=dt;while(acc>=1/60&&state==='play'){update(1/60);acc-=1/60}
-  musT-=dt;if(musT<=0){const f=tune[note++%tune.length];if(f){sfx.tone(f,0.6,'sine',0.04);if(note%4===1)sfx.tone(f/2,1.2,'triangle',0.035)}musT=0.42}}
+  const chasing=mice.some(m=>m.state==='chase');fade('stealth',chasing?0.08:0.45,dt);fade('chase',chasing?0.55:0,dt);
+  if(!ok('stealth')){musT-=dt;if(musT<=0){const f=tune[note++%tune.length];if(f){sfx.tone(f,0.6,'sine',0.04);if(note%4===1)sfx.tone(f/2,1.2,'triangle',0.035)}musT=0.42}}}
  else clock+=dt;
  draw(dt);renderer.render(scene,cam)}
 requestAnimationFrame(frame);
 
-$('playBtn').addEventListener('click',()=>{sfx.init();try{sfx.ac&&sfx.ac.resume()}catch(e){}$('ovStart').hidden=true;reset();state='play';cv.focus()});
-$('againBtn').addEventListener('click',()=>{$('ovEnd').hidden=true;reset();state='play';cv.focus()});
+$('playBtn').textContent='Загрузка…';
+loadModels(()=>{applyModels();reset();state='menu';$('hint').classList.remove('show');$('playBtn').textContent='Играть'});
+$('playBtn').addEventListener('click',()=>{sfx.init();try{sfx.ac&&sfx.ac.resume()}catch(e){}$('ovStart').hidden=true;reset();state='play';stopAll();playM('stealth',0.45);playM('chase',0);cv.focus()});
+$('againBtn').addEventListener('click',()=>{$('ovEnd').hidden=true;reset();state='play';stopAll();playM('stealth',0.45);playM('chase',0);cv.focus()});
 $('lureBtn').addEventListener('click',placeLure);
-$('muteBtn').addEventListener('click',()=>{sfx.on=!sfx.on;$('muteBtn').textContent='Звук: '+(sfx.on?'вкл':'выкл')});
+$('muteBtn').addEventListener('click',()=>{sfx.on=!sfx.on;$('muteBtn').textContent='Звук: '+(sfx.on?'вкл':'выкл');if(!sfx.on)stopAll();else if(state==='play'){playM('stealth',0.45);playM('chase',0)}});
 addEventListener('keydown',e=>{if(state!=='play')return;if(e.code==='KeyE'){placeLure();e.preventDefault();return}
  if(/^(Arrow|Key[WASD])/.test(e.code)){keys[e.code]=true;e.preventDefault()}});
 addEventListener('keyup',e=>{keys[e.code]=false});
