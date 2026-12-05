@@ -5,16 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Следы на снегу</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap&subset=cyrillic,cyrillic-ext" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Rubik:wght@400;500;700&display=swap&subset=cyrillic,cyrillic-ext" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<canvas id="snowfx" aria-hidden="true"></canvas>
 <header class="band top">
   <h1>Следы на снегу</h1>
   <p>Ночь Щелкунчика · стелс про следы на снегу</p>
 </header>
 <section class="game" id="game" aria-label="Игровое поле">
   <canvas id="cv" tabindex="0"></canvas>
+  <img class="garland" src="assets/ui/garland.webp" alt="" aria-hidden="true">
   <div class="flash" id="flash"></div>
   <div class="hud">
     <div class="pill"><span>Солдатики</span><b id="hSold">0 из 3</b></div>
@@ -26,6 +28,7 @@
   <div class="hint" id="hint"></div>
   <div class="ctrl">
     <button class="btn" id="muteBtn" type="button">Звук: вкл</button>
+    <button class="btn" id="sneakBtn" type="button" aria-pressed="false">Красться<small>Shift</small></button>
     <button class="btn" id="lureBtn" type="button">Снеговик<small>E</small></button>
   </div>
   <div class="ov" id="ovStart">
@@ -52,6 +55,7 @@
     <h3>Управление</h3>
     <ul>
       <li><b>Идти:</b> <kbd>WASD</kbd> или стрелки, на телефоне тяни пальцем по полю как джойстиком</li>
+      <li><b>Красться:</b> <kbd>Shift</kbd> или кнопка — медленнее, но следы мельче и тают за 9 секунд</li>
       <li><b>Снеговик-приманка:</b> <kbd>E</kbd> или кнопка, их 2 на уровень</li>
       <li>Встань рядом со спящим солдатиком (золотой круг) и подожди секунду</li>
     </ul>
@@ -71,5 +75,6 @@
 <script src="lib/GLTFLoader.js"></script>
 <script src="lib/SkeletonUtils.js"></script>
 <script src="js/game.js"></script>
+<script src="js/ui.js"></script>
 </body>
 </html>
