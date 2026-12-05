@@ -1,0 +1,53 @@
+/* VOICE: тихая напряжённая зимняя ночь, игрушечный стелс
+   IDEA: гостиная ночью, засыпанная снегом; каждый шаг оставляет след
+   PICTURE: сама игра — комната в 2.5D, занимает весь первый экран
+   COLOUR and TYPE: ночной синий, красный мундир, золото целей, жёлтые конусы обзора; Rubik
+   LAYOUT: короткая шапка, игровая рамка во всю ширину, ниже управление и механики */
+:root{color-scheme:dark;--bg:#0b1430;--bg2:#121d42;--ink:#eef3ff;--mute:#a9b6dc;--red:#e0433a;--gold:#f2c14e;--line:rgba(255,255,255,.14)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;padding-bottom:12px}
+.top h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:700}
+.top p{margin:0;color:var(--mute);font-size:14px}
+.game{position:relative;margin:0 max(4vw,14px);height:clamp(460px,76vh,800px);border-radius:18px;overflow:hidden;background:var(--bg2);border:1px solid var(--line)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.pill{background:rgba(8,14,38,.74);border:1px solid var(--line);border-radius:12px;padding:6px 12px;display:flex;flex-direction:column;line-height:1.2}
+.pill span{font-size:12px;color:var(--mute)}
+.pill b{font-size:19px;font-weight:500;white-space:nowrap}
+.pill.warn b{color:var(--gold)}
+.alert{min-width:130px}
+.bar{height:8px;margin-top:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+.hint{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);width:min(580px,calc(100% - 24px));background:rgba(8,14,38,.88);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:0;padding:10px 14px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none}
+.hint.show{opacity:1}
+.ctrl{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:rgba(8,14,38,.82);color:var(--ink);font-weight:500}
+.btn:focus-visible,.big:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn small{color:var(--mute);font-weight:400;margin-left:6px}
+#lureBtn{background:#2a4fa8;border-color:#5f85e0}
+#lureBtn.pulse{animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{box-shadow:0 0 0 6px rgba(242,193,78,.45)}}
+.flash{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 rgba(224,67,58,0);transition:box-shadow .2s}
+.flash.on{box-shadow:inset 0 0 60px 10px rgba(224,67,58,.55)}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,10,28,.76);padding:16px}
+.ov[hidden]{display:none}
+.card{max-width:460px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:26px 24px}
+.card .k{margin:0;color:var(--gold);font-size:14px}
+.card h2{margin:4px 0 10px;font-size:clamp(30px,5vw,44px);line-height:1.05}
+.card p{margin:0 0 18px;color:var(--mute)}
+.big{min-height:52px;padding:0 34px;border:0;border-radius:14px;background:var(--red);color:#fff;font-size:18px;font-weight:700}
+.stars{font-size:40px;letter-spacing:6px;color:var(--gold);margin:0 0 6px}
+.stats{display:flex;justify-content:center;gap:18px;margin:0 0 18px;font-size:14px;color:var(--mute)}
+.stats b{display:block;color:var(--ink);font-size:20px;font-weight:500}
+@media(max-width:600px){.hint{bottom:76px;font-size:14px}.pill{padding:5px 9px}.pill b{font-size:16px}.alert{min-width:96px}.btn{padding:0 12px}}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px}
+.info h3{margin:0 0 8px;font-size:18px;font-weight:500;color:var(--gold)}
+.info ul{margin:0;padding-left:20px;color:var(--mute)}
+.info li{margin:4px 0}
+.info b{color:var(--ink);font-weight:500}
+kbd{font:13px Rubik,sans-serif;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink)}
