@@ -85,14 +85,14 @@ body[data-lv=king] .only-stealth{display:none!important}
 .mLinks button:hover{border-color:var(--brass)}
 .mBottom{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
 .tickets{display:flex;gap:10px;flex-wrap:wrap}
-.ticket{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;width:250px;text-align:left;padding:12px 14px;border-radius:14px;
+.ticket{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;width:196px;text-align:left;padding:12px 14px;border-radius:14px;
  background:rgba(8,16,40,.82);border:1px solid rgba(234,217,181,.2);backdrop-filter:blur(4px);transition:transform .15s}
 .ticket:hover{transform:translateY(-2px)}
 .ticket .tn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(224,176,79,.15);color:var(--brass);font-family:var(--display);font-size:19px}
-.ticket b{display:block;font-family:var(--display);font-weight:400;font-size:20px;line-height:1.15}
+.ticket b{display:block;font-family:var(--display);font-weight:400;font-size:18px;line-height:1.15}
 .ticket .td{display:none;font-size:13.5px;color:#ecdcc8;line-height:1.35;margin:4px 0 0}
 .ticket em{display:block;font-style:normal;font-size:13px;color:var(--brass);margin-top:4px;white-space:pre}
-.ticket.on{background:var(--lacquer);border-color:transparent;outline:var(--stitch);outline-offset:-6px;width:300px}
+.ticket.on{background:var(--lacquer);border-color:transparent;outline:var(--stitch);outline-offset:-6px;width:270px}
 .ticket.on .tn{background:#ffe3a3;color:var(--lacquer)}
 .ticket.on .td{display:block}
 .ticket.on em{color:#ffe3a3}
@@ -129,21 +129,43 @@ body[data-lv=king] .only-stealth{display:none!important}
 .howList.mini svg{width:28px;height:28px}
 .howList.mini b{font-size:15px}.howList.mini span{font-size:13px}
 
-/* загрузка уровня: арт, история, подсказки, следы-прогресс */
-.ov.load{display:flex;align-items:flex-end;padding:clamp(16px,4vw,56px)}
-.ov.load::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(6,13,34,.97) 0%,rgba(6,13,34,.86) 46%,rgba(6,13,34,.2) 78%,transparent)}
-.loadIn{position:relative;z-index:2;width:min(1100px,100%)}
+/* загрузка уровня: по центру — глава, карта пути, история, подсказки и большая кнопка */
+.ov.load{display:flex;align-items:center;justify-content:center;padding:clamp(14px,3vw,36px);overflow:auto}
+.ov.load::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 80% 75% at 50% 50%,rgba(6,13,34,.9),rgba(6,13,34,.62))}
+.loadIn{position:relative;z-index:2;width:min(1040px,100%);text-align:center;margin:auto}
 .chap{margin:0;color:var(--brass);font-weight:800;font-size:16px}
-.loadIn h2{font-family:var(--display);font-weight:400;font-size:clamp(40px,6vw,72px);line-height:1;margin:4px 0 12px}
-.story{max-width:62ch;font-size:17.5px;line-height:1.5;color:#e8ecff;margin:0 0 20px}
-.loadIn .howList{margin-bottom:22px}
-.loadRow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.steps{display:flex;gap:9px;align-items:center;height:40px}
-.steps i{display:block;width:13px;height:20px;border-radius:50% 50% 46% 46%;background:rgba(243,246,251,.14);transition:background .2s,transform .2s}
-.steps i:nth-child(odd){transform:translateY(-7px) rotate(-10deg)}
-.steps i:nth-child(even){transform:translateY(7px) rotate(10deg)}
+.loadIn h2{font-family:var(--display);font-weight:400;font-size:clamp(36px,5.4vw,64px);line-height:1;margin:4px 0 6px}
+.roadWrap{margin:0 auto 6px;max-width:960px}
+.road{display:block;width:100%;height:auto;overflow:visible}
+
+.road .seg{fill:none;stroke:rgba(234,217,181,.35);stroke-width:3;stroke-dasharray:9 9;stroke-linecap:round}
+.road .seg.done{stroke:var(--brass);stroke-width:3.5}
+.road .disc{fill:#0e1a3a;stroke:rgba(234,217,181,.5);stroke-width:2;stroke-dasharray:4 4}
+.road .done .disc{fill:var(--lacquer);stroke:#ffe3a3}
+.road .cur .disc{stroke:var(--brass);stroke-width:3;stroke-dasharray:none}
+.road .cur.arrived .disc{animation:nodeP 1.6s ease-in-out infinite}
+@keyframes nodeP{50%{stroke-width:7;stroke:#ffe3a3}}
+.road .king .disc{fill:#2a1440;stroke:#b48cff;stroke-width:3;stroke-dasharray:none}
+.road .ic{fill:none;stroke:var(--felt);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.road .done .ic{stroke:#fff}
+.road text{fill:var(--felt);font:800 15px var(--ui);text-anchor:middle;paint-order:stroke;stroke:rgba(4,9,22,.8);stroke-width:4px}
+.road .tokRing{fill:var(--lacquer);stroke:#ffe3a3;stroke-width:3}
+.road #rPrints ellipse{fill:#f3f6fb;opacity:.9}
+.story{max-width:66ch;margin:0 auto 14px;font-size:16.5px;line-height:1.5;color:#e8ecff}
+.loadIn .howList{margin:0 auto 18px;text-align:left}
+.loadIn .howList li{padding:12px}
+.loadIn .howList svg{width:32px;height:32px}
+.loadIn .howList b{font-size:16px}.loadIn .howList span{font-size:13.5px}
+.loadGo{display:flex;flex-direction:column;align-items:center;gap:8px}
+#lGo{min-width:min(340px,90vw);min-height:76px;font-size:26px;border-radius:18px}
+#lGo:not(:disabled){animation:goP 2.2s ease-in-out infinite}
+@keyframes goP{50%{box-shadow:0 6px 0 #7d1f1b,0 0 0 8px rgba(224,176,79,.28),0 12px 26px rgba(0,0,0,.35)}}
+.steps{display:flex;gap:9px;align-items:center;height:30px}
+.steps i{display:block;width:11px;height:17px;border-radius:50% 50% 46% 46%;background:rgba(243,246,251,.14);transition:background .2s}
+.steps i:nth-child(odd){transform:translateY(-5px) rotate(-10deg)}
+.steps i:nth-child(even){transform:translateY(5px) rotate(10deg)}
 .steps i.on{background:var(--snow)}
-.lHint{color:var(--mute);font-size:14px}
+.lHint{color:var(--mute);font-size:13px}
 
 /* пауза и финал уровня */
 .ov.dim{display:grid;place-items:center;padding:16px;background:rgba(5,9,26,.8);backdrop-filter:blur(3px)}
@@ -181,17 +203,30 @@ body[data-lv=king] .only-stealth{display:none!important}
 .langs button.on{background:var(--lacquer);color:#fff}
 .langs button+button{border-left:1px solid rgba(234,217,181,.2)}
 
-/* вступление: текст уходит вдаль */
-.ov.intro{background:#040915;overflow:hidden;cursor:pointer}
-.ov.intro .bgimg{opacity:.38;filter:saturate(.8)}
-.ov.intro::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,transparent 30%,rgba(4,9,21,.9) 80%);pointer-events:none}
-.crawlStage{position:absolute;inset:0;z-index:2;perspective:300px;perspective-origin:50% 0;overflow:hidden;
- -webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 14%,#000 46%);mask-image:linear-gradient(to bottom,transparent 0,transparent 14%,#000 46%)}
-.crawlPlane{position:absolute;left:50%;bottom:-6%;width:min(820px,92vw);height:170%;transform:translateX(-50%) rotateX(31deg);transform-origin:50% 100%}
-.crawl{position:absolute;left:0;right:0;top:0;text-align:center;will-change:transform}
-.crawl h2{font-family:var(--display);font-weight:400;font-size:clamp(38px,6vw,68px);line-height:1.1;color:var(--brass);margin:0 0 .9em}
-.crawl p{font-size:clamp(24px,3.3vw,36px);line-height:1.45;font-weight:700;color:var(--felt);margin:0 0 1.1em;text-shadow:0 2px 14px rgba(0,0,0,.8)}
-.skip{position:absolute;right:20px;bottom:max(18px,env(safe-area-inset-bottom));z-index:3;font-size:14px;color:var(--mute);background:rgba(6,13,34,.6);border:1px solid rgba(234,217,181,.2);border-radius:10px;padding:8px 12px}
+/* вступление как в кино */
+.ov.intro{background:#03060f;overflow:hidden;cursor:pointer}
+.shot{position:absolute;inset:-3%;background:#03060f center/cover no-repeat;opacity:0;transition:opacity 1.7s ease;transform-origin:var(--o,50% 50%);will-change:transform,opacity;filter:saturate(.9) brightness(.82)}
+.shot.on{opacity:1;animation:shotKb var(--d,8s) linear forwards}
+@keyframes shotKb{from{transform:scale(var(--s0,1.1))}to{transform:scale(var(--s1,1))}}
+.ov.intro::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 40%,rgba(3,6,15,.85) 100%),linear-gradient(0deg,rgba(3,6,15,.75),transparent 45%)}
+.grain{position:absolute;inset:-50%;z-index:3;pointer-events:none;opacity:.09;mix-blend-mode:overlay;animation:grain .5s steps(3) infinite;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+@keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-3%,2%)}66%{transform:translate(2%,-3%)}}
+.bars i{position:absolute;left:0;right:0;z-index:5;height:0;background:#000;transition:height 1.4s cubic-bezier(.6,0,.2,1)}
+.bars i:first-child{top:0}.bars i:last-child{bottom:0}
+.ov.intro.go .bars i{height:11vh}
+.cap{position:absolute;left:50%;bottom:17vh;z-index:4;transform:translateX(-50%);width:min(900px,88vw);text-align:center;transition:transform 1.6s ease}
+.cap .w{display:inline-block;opacity:0;filter:blur(9px);transform:translateY(12px);transition:opacity 1s ease,filter 1s ease,transform 1.2s ease;
+ font-size:clamp(20px,2.6vw,31px);font-weight:700;line-height:1.5;color:var(--felt);text-shadow:0 2px 18px rgba(0,0,0,.9)}
+.cap.in .w{opacity:1;filter:none;transform:none}
+.cap.out{transform:translateX(-50%) translateY(-34px) scale(.96)}
+.cap.out .w{opacity:0;filter:blur(7px);transform:translateY(-18px);transition-duration:1.1s}
+.cap.big .w{font-family:var(--display);font-weight:400;font-size:clamp(38px,6vw,76px);line-height:1.15;color:var(--brass);letter-spacing:.5px}
+.cap.title{bottom:auto;top:50%;transform:translate(-50%,-50%)}
+.cap.title .w{display:block}
+.cap .logoT{font-family:var(--display);font-weight:400;font-size:clamp(46px,8vw,110px);line-height:1;color:var(--snow);text-shadow:0 0 40px rgba(242,193,78,.45),0 4px 30px rgba(0,0,0,.8);transition-duration:2s!important}
+.cap .subT{margin-top:14px;font-size:clamp(16px,2vw,22px);color:var(--brass);transition-delay:.6s!important}
+.skip{position:absolute;right:20px;bottom:calc(11vh + 14px);z-index:6;font-size:13px;color:rgba(234,217,181,.7)}
 
 /* снежная шторка между экранами */
 .wipe{position:absolute;inset:0;z-index:40;pointer-events:none;display:grid;place-items:center;
@@ -222,7 +257,7 @@ body[data-lv=king] .only-stealth{display:none!important}
  .eggCard{top:52px;width:300px;padding:10px 12px;grid-template-columns:32px 1fr}.eggCard svg{width:32px;height:32px}.eggCard b{font-size:17px}.eggCard p{font-size:12.5px}
  .ov.menu{padding:12px 16px}.logo{font-size:34px}.sub{font-size:14px;margin-top:4px}.mLinks button{min-height:34px;font-size:13px;padding:0 10px}.langs button{min-height:30px}
  .ticket{width:200px;padding:8px 10px}.ticket.on{width:240px}.ticket b{font-size:16px}.ticket .td{font-size:12px}#playBtn{min-height:50px;min-width:140px}
- .ov.load{padding:14px 18px;overflow:auto;align-items:flex-start}.loadIn h2{font-size:34px;margin-bottom:6px}.story{font-size:14px;margin-bottom:10px}
+ .ov.load{padding:10px 18px;align-items:flex-start}.loadIn h2{font-size:30px;margin-bottom:2px}.story{font-size:13px;margin-bottom:8px}.roadWrap{max-width:560px}#lGo{min-height:54px;font-size:20px}
  .loadIn .howList{grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.loadIn .howList li{padding:8px}.loadIn .howList svg{width:24px;height:24px}.loadIn .howList b{font-size:13px}.loadIn .howList span{font-size:11.5px}
  .card{padding:16px}.card h2{font-size:28px}.stars{font-size:28px}.stats{gap:12px;margin-bottom:8px}.card p{margin-bottom:10px;font-size:14px}
  .ov.end{overflow:auto}
@@ -231,4 +266,19 @@ body[data-lv=king] .only-stealth{display:none!important}
 @media(max-width:700px){
  .mRight{align-items:flex-start}
  .crawl p{font-size:22px}
+}
+
+/* экран загрузки на маленьких экранах: фон не уезжает при прокрутке, кнопка всегда видна */
+.ov.load .bgimg,.ov.load::before{position:fixed}
+.loadGo{position:sticky;bottom:0;z-index:3;padding:10px 0 4px}
+@media(max-width:700px){
+ .loadIn .howList{grid-template-columns:1fr 1fr;gap:8px}
+ .loadIn .howList li{padding:9px}.loadIn .howList svg{width:24px;height:24px;margin:0}
+ .loadIn .howList b{font-size:13.5px}.loadIn .howList span{font-size:12px}
+ .story{font-size:14.5px}
+ .loadGo{background:linear-gradient(0deg,rgba(6,13,34,.97) 55%,rgba(6,13,34,0))}
+ #lGo{min-height:62px;font-size:22px}
+}
+@media (max-height:500px) and (orientation:landscape){
+ .loadGo{background:linear-gradient(0deg,rgba(6,13,34,.97) 55%,rgba(6,13,34,0))}
 }

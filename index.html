@@ -74,11 +74,12 @@
     <div class="loadIn">
       <p class="chap" id="lChap">Глава 1</p>
       <h2 id="lTitle">Ночь в доме</h2>
+      <div class="roadWrap" id="lRoad"></div>
       <p class="story" id="lStory"></p>
       <ul class="howList" id="lTips"></ul>
-      <div class="loadRow">
-        <div class="steps" id="lSteps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="loadGo">
         <button class="big felt" id="lGo" type="button" disabled>Готовлю уровень…</button>
+        <div class="steps" id="lSteps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <span class="lHint" id="lHint" hidden data-i18n="orEnter">или Enter</span>
       </div>
     </div>
@@ -116,8 +117,10 @@
     </div>
   </div>
   <div class="ov intro" id="ovIntro" hidden>
-    <div class="bgimg" style="background-image:url(assets/bg/window.webp)"></div>
-    <div class="crawlStage" aria-live="off"><div class="crawlPlane" id="crawlPlane"><div class="crawl" id="crawl"></div></div></div>
+    <div class="shot" id="shotA"></div><div class="shot" id="shotB"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cap" id="cap" aria-live="polite"></div>
+    <div class="bars" aria-hidden="true"><i></i><i></i></div>
     <div class="skip"><span data-i18n="tapSkip">Enter или касание — пропустить</span></div>
   </div>
   <div class="joy" id="joy" aria-hidden="true"><i id="joyKnob"></i></div>
