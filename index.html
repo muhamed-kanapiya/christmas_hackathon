@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Следы на снегу</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Rubik:wght@400;500;700&display=swap&subset=cyrillic,cyrillic-ext" rel="stylesheet">
@@ -10,37 +10,44 @@
 </head>
 <body>
 <canvas id="snowfx" aria-hidden="true"></canvas>
-<header class="band top">
-  <h1>Следы на снегу</h1>
-  <p>Ночь Щелкунчика · стелс про следы на снегу</p>
-</header>
-<section class="game" id="game" aria-label="Игровое поле">
+<main class="game" id="game" aria-label="Игра «Следы на снегу»">
   <canvas id="cv" tabindex="0"></canvas>
   <div class="flash" id="flash"></div>
   <div class="hud">
     <div class="pill"><span id="hSoldL">Солдатики</span><b id="hSold">0 из 3</b></div>
-    <div class="pill" id="pTime"><span>До рассвета</span><b id="hTime">2:30</b></div>
-    <div class="pill" id="pMetel"><span>Метель через</span><b id="hMetel">30 с</b></div>
+    <div class="pill" id="pTime"><span>До рассвета</span><b id="hTime">3:00</b></div>
+    <div class="pill lvl1" id="pMetel"><span>Метель через</span><b id="hMetel">30 с</b></div>
     <div class="pill"><span>Снеговики</span><b id="hLure">2</b></div>
-    <div class="pill alert"><span>Тревога</span><div class="bar"><i id="hAlert"></i></div></div>
+    <div class="pill alert lvl1"><span>Тревога</span><div class="bar"><i id="hAlert"></i></div></div>
   </div>
+  <div class="goal"><span id="goal">Разбуди солдатиков</span><b id="goalN">0 из 3</b></div>
   <div class="hint" id="hint"></div>
   <div class="ctrl">
     <button class="btn" id="muteBtn" type="button">Звук: вкл</button>
-    <button class="btn" id="sneakBtn" type="button" aria-pressed="false">Красться<small>Shift</small></button>
+    <button class="btn lvl1" id="sneakBtn" type="button" aria-pressed="false">Красться<small>Shift</small></button>
     <button class="btn" id="lureBtn" type="button">Снеговик<small>E</small></button>
   </div>
+
   <div class="ov hero" id="ovStart">
     <div class="bgimg" id="sBg"><video id="sVid" muted loop playsinline autoplay preload="auto"></video></div>
     <div class="heroIn">
       <p class="k" id="sK">Ночь Щелкунчика · уровень 1 из 2</p>
-      <h2 class="logo">Следы на снегу</h2>
+      <h1 class="logo">Следы на снегу</h1>
       <h3 id="sTitle">Гостиная</h3>
       <p id="sText">Мышиный король готовит набег. Прокрадись по заснеженной комнате и разбуди трёх солдатиков до рассвета. Каждый шаг оставляет след, а мыши идут по следам.</p>
       <ul class="feats"><li><b>Следы</b>выдают тебя</li><li><b>Лёд</b>обрывает след</li><li><b>Метель</b>заметает всё</li></ul>
       <button class="big" id="playBtn" type="button">Играть</button>
     </div>
   </div>
+
+  <div class="ov how" id="ovHow" hidden>
+    <div class="howCard">
+      <h2 id="howTitle">Как играть</h2>
+      <ul class="howList" id="howList"></ul>
+      <button class="big" id="howBtn" type="button">Понятно, в путь</button>
+    </div>
+  </div>
+
   <div class="ov hero end" id="ovEnd" hidden>
     <div class="bgimg" id="eBg"></div>
     <div class="card">
@@ -52,27 +59,7 @@
       <button class="big" id="againBtn" type="button">Заново</button>
     </div>
   </div>
-</section>
-<section class="band info">
-  <div>
-    <h3>Управление</h3>
-    <ul>
-      <li><b>Идти:</b> <kbd>WASD</kbd> или стрелки, на телефоне тяни пальцем по полю как джойстиком</li>
-      <li><b>Красться:</b> <kbd>Shift</kbd> или кнопка — медленнее, но следы мельче и тают за 9 секунд</li>
-      <li><b>Снеговик-приманка:</b> <kbd>E</kbd> или кнопка, их 2 на уровень</li>
-      <li>Встань рядом со спящим солдатиком (золотой круг) и подожди секунду</li>
-    </ul>
-  </div>
-  <div>
-    <h3>Снег решает всё</h3>
-    <ul>
-      <li><b>Следы:</b> мышь, увидевшая след, идёт по нему к тебе</li>
-      <li><b>Лёд:</b> следов не остаётся, но тебя заносит</li>
-      <li><b>Батарея:</b> рядом с ней следы тают за секунду</li>
-      <li><b>Метель:</b> раз в 25 секунд заметает все следы и слепит мышей</li>
-    </ul>
-  </div>
-</section>
+</main>
 
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
