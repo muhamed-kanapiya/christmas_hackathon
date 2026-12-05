@@ -72,10 +72,9 @@ body[data-lv=king] .only-stealth{display:none!important}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.05) translate(-1%,-1%)}}
 
 /* главное меню: арт не перекрываем — логотип в тёмном углу, уровни внизу на снегу */
-.ov.menu{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,3vw,40px)}
 .ov.menu::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
  background:radial-gradient(ellipse 48% 42% at 0 0,rgba(6,13,34,.78),transparent 70%),linear-gradient(0deg,rgba(6,13,34,.92),rgba(6,13,34,.4) 24%,transparent 40%)}
-.mTop,.mBottom{position:relative;z-index:2}
+.mTop,.mCenter,.tickets{position:relative;z-index:2}
 .mTop{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
 .logo{font-family:var(--display);font-weight:400;font-size:clamp(40px,5.4vw,76px);line-height:.95;margin:0;color:var(--snow);text-shadow:0 3px 24px rgba(0,0,0,.6)}
 .sub{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:18px;font-weight:600;color:var(--felt);text-shadow:0 1px 10px rgba(0,0,0,.7)}
@@ -83,8 +82,6 @@ body[data-lv=king] .only-stealth{display:none!important}
 .mLinks{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .mLinks button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(234,217,181,.25);background:rgba(6,13,34,.55);font-weight:600;font-size:15px;backdrop-filter:blur(4px)}
 .mLinks button:hover{border-color:var(--brass)}
-.mBottom{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
-.tickets{display:flex;gap:10px;flex-wrap:wrap}
 .ticket{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;width:196px;text-align:left;padding:12px 14px;border-radius:14px;
  background:rgba(8,16,40,.82);border:1px solid rgba(234,217,181,.2);backdrop-filter:blur(4px);transition:transform .15s}
 .ticket:hover{transform:translateY(-2px)}
@@ -96,7 +93,6 @@ body[data-lv=king] .only-stealth{display:none!important}
 .ticket.on .tn{background:#ffe3a3;color:var(--lacquer)}
 .ticket.on .td{display:block}
 .ticket.on em{color:#ffe3a3}
-#playBtn{margin-left:auto;min-width:180px;min-height:64px;font-size:21px}
 
 .drawer{position:absolute;top:0;right:0;bottom:0;z-index:5;width:min(440px,100%);background:rgba(8,16,40,.95);backdrop-filter:blur(8px);border-left:1px solid var(--line);
  display:flex;flex-direction:column;padding:20px;animation:dr .3s ease-out}
@@ -177,13 +173,11 @@ body[data-lv=king] .only-stealth{display:none!important}
 .stars{font-size:38px;letter-spacing:6px;color:var(--brass);margin:0 0 8px!important}
 .stats{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:0 0 16px;font-size:14px;color:var(--mute)}
 .stats b{display:block;color:var(--snow);font-size:20px;font-weight:800}
-.pauseBtns{display:flex;flex-direction:column;gap:12px;align-items:stretch}
 .endBtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 
 @media(max-width:900px){
- .ov.menu{overflow:auto;justify-content:flex-start;gap:20px}
+ .ov.menu{overflow:auto}
  .mTop{flex-direction:column}.mLinks{justify-content:flex-start}
- .mBottom{margin-top:auto}.ticket,.ticket.on{width:100%}.tickets{width:100%}#playBtn{width:100%;margin:0}
  .ov.load{overflow:auto;align-items:flex-start}.howList{grid-template-columns:1fr 1fr}
 }
 @media(max-width:700px){
@@ -256,12 +250,12 @@ body[data-lv=king] .only-stealth{display:none!important}
  .hint{bottom:56px;width:min(520px,60%);font-size:13px;padding:7px 11px}
  .eggCard{top:52px;width:300px;padding:10px 12px;grid-template-columns:32px 1fr}.eggCard svg{width:32px;height:32px}.eggCard b{font-size:17px}.eggCard p{font-size:12.5px}
  .ov.menu{padding:12px 16px}.logo{font-size:34px}.sub{font-size:14px;margin-top:4px}.mLinks button{min-height:34px;font-size:13px;padding:0 10px}.langs button{min-height:30px}
- .ticket{width:200px;padding:8px 10px}.ticket.on{width:240px}.ticket b{font-size:16px}.ticket .td{font-size:12px}#playBtn{min-height:50px;min-width:140px}
+ .ticket{width:200px;padding:8px 10px}.ticket.on{width:240px}.ticket b{font-size:16px}.ticket .td{font-size:12px}
  .ov.load{padding:10px 18px;align-items:flex-start}.loadIn h2{font-size:30px;margin-bottom:2px}.story{font-size:13px;margin-bottom:8px}.roadWrap{max-width:560px}#lGo{min-height:54px;font-size:20px}
- .loadIn .howList{grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.loadIn .howList li{padding:8px}.loadIn .howList svg{width:24px;height:24px}.loadIn .howList b{font-size:13px}.loadIn .howList span{font-size:11.5px}
+ .loadIn .howList{grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}.loadIn .howList li{padding:8px}.loadIn .howList svg{width:24px;height:24px}.loadIn .howList b{font-size:13px}.loadIn .howList span{font-size:11.5px}
  .card{padding:16px}.card h2{font-size:28px}.stars{font-size:28px}.stats{gap:12px;margin-bottom:8px}.card p{margin-bottom:10px;font-size:14px}
  .ov.end{overflow:auto}
- .mTop{flex-direction:row}.mRight{align-items:flex-end}.mBottom{flex-wrap:nowrap;margin-top:auto}.tickets{width:auto;flex-wrap:nowrap}#playBtn{width:auto;margin-left:auto}
+ .mTop{flex-direction:row}.mRight{align-items:flex-end}
 }
 @media(max-width:700px){
  .mRight{align-items:flex-start}
@@ -283,21 +277,9 @@ body[data-lv=king] .only-stealth{display:none!important}
  .loadGo{background:linear-gradient(0deg,rgba(6,13,34,.97) 55%,rgba(6,13,34,0))}
 }
 
-/* карточки уровней одного размера на любом языке; описание выбранного уровня — строкой над ними */
-.mBottom{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"desc desc" "tickets play";align-items:end;gap:12px 16px}
-.selDesc{grid-area:desc;margin:0;max-width:640px;min-height:3em;font-size:16px;line-height:1.5;font-weight:600;color:var(--felt);text-shadow:0 1px 10px rgba(0,0,0,.8)}
-.tickets{grid-area:tickets;display:grid;grid-template-columns:repeat(5,minmax(0,200px));gap:10px;flex-wrap:nowrap}
-.ticket,.ticket.on{width:auto;height:104px;padding:12px;outline-offset:-6px;transition:background .15s,transform .15s}
-.ticket .tt{display:flex;flex-direction:column;height:100%;justify-content:space-between;min-width:0}
-.ticket b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;line-height:1.2}
-.ticket em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
 .ticket .td{display:none!important}
 .ticket.on{outline:var(--stitch)}
 .ticket:not(.on){outline:none}
-#playBtn{grid-area:play;margin:0;align-self:end}
-@media(max-width:1100px){.tickets{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:900px){.mBottom{grid-template-columns:1fr;grid-template-areas:"desc" "tickets" "play"}.tickets{grid-template-columns:repeat(2,minmax(0,1fr))}.ticket,.ticket.on{height:92px}#playBtn{width:100%}}
-@media (max-height:500px) and (orientation:landscape){.mBottom{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tickets play"}.selDesc{display:none}.tickets{grid-template-columns:repeat(5,minmax(0,1fr))}.ticket,.ticket.on{height:78px;padding:8px}.ticket .tn{width:26px;height:26px;font-size:15px}.ticket{grid-template-columns:26px minmax(0,1fr);gap:6px}.ticket b{font-size:13.5px}.ticket em{font-size:11px}}
 
 /* иконки в кнопках */
 .ic{display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -305,30 +287,90 @@ body[data-lv=king] .only-stealth{display:none!important}
 .big.ic svg{width:24px;height:24px}
 .mLinks .ic svg{width:18px;height:18px}
 #menuSound.off,#muteBtn[aria-pressed="true"]{color:var(--mute)}
-.pauseBtns .btn{justify-content:flex-start;padding-left:22px}
-.pauseBtns .big{justify-content:center}
 
-/* главное меню: описание, большая кнопка «Играть» по центру, под ней уровни */
-.mBottom{display:flex!important;flex-direction:column;align-items:center;gap:14px}
-.selDesc{text-align:center;max-width:620px;min-height:3em}
-.playBig{position:relative;overflow:hidden;min-width:min(320px,86vw);min-height:78px;font-size:27px;border-radius:20px;padding:0 44px;gap:12px}
-.playBig svg{width:28px;height:28px}
-.playBig:not(:disabled){animation:playP 2.4s ease-in-out infinite}
-.playBig::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:sheen 3.2s ease-in-out infinite}
-.playBig:hover{transform:translateY(-2px) scale(1.02)}
-@keyframes playP{0%,100%{box-shadow:0 6px 0 #7d1f1b,0 12px 26px rgba(0,0,0,.35),0 0 0 0 rgba(224,176,79,.0)}50%{box-shadow:0 6px 0 #7d1f1b,0 12px 26px rgba(0,0,0,.35),0 0 0 10px rgba(224,176,79,.3)}}
-@keyframes sheen{0%,55%{left:-60%}100%{left:130%}}
-.playBig:disabled::after{display:none}
-.tickets{justify-content:center}
-@media(max-width:900px){.playBig{width:100%}.tickets{width:100%}}
-@media (max-height:500px) and (orientation:landscape){.mBottom{gap:8px}.playBig{min-height:54px;font-size:21px}.ov.menu .mTop{margin-bottom:auto}}
 
 /* следы под кнопкой старта шагают, пока игрок не начнёт */
 .steps.walk i{animation:stepW 1.7s ease-in-out infinite}
 .steps.walk i:nth-child(1){animation-delay:0s}.steps.walk i:nth-child(2){animation-delay:.17s}.steps.walk i:nth-child(3){animation-delay:.34s}.steps.walk i:nth-child(4){animation-delay:.51s}.steps.walk i:nth-child(5){animation-delay:.68s}
 .steps.walk i:nth-child(6){animation-delay:.85s}.steps.walk i:nth-child(7){animation-delay:1.02s}.steps.walk i:nth-child(8){animation-delay:1.19s}.steps.walk i:nth-child(9){animation-delay:1.36s}.steps.walk i:nth-child(10){animation-delay:1.53s}
 @keyframes stepW{0%{background:rgba(243,246,251,.12)}12%{background:#fff;box-shadow:0 0 10px rgba(255,255,255,.7)}55%{background:rgba(243,246,251,.45);box-shadow:none}100%{background:rgba(243,246,251,.12)}}
-.mBottom #playBtn.playBig{align-self:center;margin:0}
-#playBtn.playBig{min-width:min(340px,86vw);min-height:80px;font-size:28px;padding:0 48px}
-@media (max-height:500px) and (orientation:landscape){#playBtn.playBig{min-height:54px;font-size:21px}}
-@media(max-width:900px){#playBtn.playBig{width:100%}}
+
+/* ===== главное меню: шапка сверху, в центре экрана описание главы и кнопка, уровни внизу ===== */
+.ov.menu{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;padding:clamp(16px,3vw,40px)}
+.mCenter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;min-height:0}
+.selDesc{box-sizing:border-box;width:min(580px,100%);min-height:118px;margin:0;padding:16px 28px 18px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ background:rgba(6,13,34,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(234,217,181,.24);box-shadow:0 16px 44px rgba(0,0,0,.4);outline:1px dashed rgba(234,217,181,.2);outline-offset:-8px}
+.sdK{font-size:14px;font-weight:800;color:var(--brass)}
+.sdT{font-size:17px;line-height:1.5;font-weight:600;color:var(--felt);text-wrap:balance}
+#playBtn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:14px;min-width:min(340px,86vw);height:84px;min-height:0;padding:0 50px 0 44px;border-radius:22px;font-size:30px;line-height:1}
+#playBtn svg{display:block;width:30px;height:30px;flex:none}
+#playBtn span{display:block;line-height:1}
+#playBtn:not(:disabled){animation:playP 2.4s ease-in-out infinite}
+#playBtn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:sheen 3.2s ease-in-out infinite;pointer-events:none}
+#playBtn:hover{transform:translateY(-2px) scale(1.02)}
+#playBtn:disabled{opacity:.85}#playBtn:disabled::after{display:none}
+@keyframes playP{0%,100%{box-shadow:0 6px 0 #7d1f1b,0 12px 26px rgba(0,0,0,.35),0 0 0 0 rgba(224,176,79,0)}50%{box-shadow:0 6px 0 #7d1f1b,0 12px 26px rgba(0,0,0,.35),0 0 0 10px rgba(224,176,79,.3)}}
+@keyframes sheen{0%,55%{left:-60%}100%{left:130%}}
+.tickets{display:grid;grid-template-columns:repeat(5,minmax(0,200px));justify-content:center;gap:10px}
+.ticket,.ticket.on{width:auto;height:104px;padding:12px;outline-offset:-6px;transition:background .15s,transform .15s}
+.ticket .tt{display:flex;flex-direction:column;height:100%;justify-content:space-between;min-width:0}
+.ticket b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;line-height:1.2}
+.ticket em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.ticket .td{display:none!important}
+.ticket.on{outline:var(--stitch)}
+.ticket:not(.on){outline:none}
+@media(max-width:1100px){.tickets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.ov.menu{grid-template-rows:auto auto auto;align-content:space-between}.mCenter{padding:18px 0}.tickets{grid-template-columns:repeat(2,minmax(0,1fr))}.ticket,.ticket.on{height:92px}#playBtn{width:100%}}
+@media(max-width:700px){.selDesc{min-height:0;padding:12px 16px}.sdT{font-size:15px}#playBtn{height:72px;font-size:26px}}
+@media (max-height:500px) and (orientation:landscape){
+ .ov.menu{gap:8px}.mCenter{gap:10px}.selDesc{min-height:0;padding:8px 18px;width:min(520px,100%)}.sdK{font-size:12px}.sdT{font-size:13px;line-height:1.35}
+ #playBtn{height:54px;font-size:21px;min-width:240px;width:auto}#playBtn svg{width:22px;height:22px}
+ .tickets{grid-template-columns:repeat(5,minmax(0,1fr))}.ticket,.ticket.on{height:70px;padding:8px}.ticket .tn{width:26px;height:26px;font-size:15px}.ticket{grid-template-columns:26px minmax(0,1fr);gap:6px}.ticket b{font-size:13.5px}.ticket em{font-size:11px}}
+
+/* ===== пауза: крупные плитки с иконками в войлочных медальонах ===== */
+.pauseCard{width:min(640px,100%);padding:26px 26px 24px}
+.pHorn{display:block;width:46px;height:46px;margin:0 auto 2px;fill:none;stroke:var(--brass);stroke-width:2.6;stroke-linecap:round}
+.pGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:4px}
+.pTile{position:relative;display:flex;flex-direction:column;align-items:center;gap:11px;padding:18px 8px 15px;border-radius:18px;border:1px solid rgba(234,217,181,.2);
+ background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015));color:var(--snow);transition:transform .15s,border-color .15s,background .15s}
+.pTile b{font-size:15px;font-weight:800;line-height:1.2}
+.pTile:hover{transform:translateY(-3px);border-color:rgba(224,176,79,.75);background:linear-gradient(180deg,rgba(224,176,79,.14),rgba(255,255,255,.02))}
+.pTile:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+.pTile:active{transform:translateY(1px)}
+.pIc{position:relative;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;color:var(--brass);
+ background:radial-gradient(circle at 34% 28%,#26397a,#0b1536 72%);border:2px solid rgba(224,176,79,.6);box-shadow:0 8px 18px rgba(0,0,0,.4),inset 0 -6px 12px rgba(0,0,0,.35)}
+.pIc::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px dashed rgba(234,217,181,.38);pointer-events:none}
+.pIc svg{width:32px;height:32px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.pTile.main{border-color:rgba(224,176,79,.5);background:linear-gradient(180deg,rgba(181,48,43,.38),rgba(181,48,43,.1))}
+.pTile.main .pIc{color:#fff;background:radial-gradient(circle at 34% 28%,#de4b42,#8a211d 72%);border-color:#ffe3a3;box-shadow:0 0 0 6px rgba(224,176,79,.16),0 10px 22px rgba(0,0,0,.45),inset 0 -6px 12px rgba(0,0,0,.3)}
+.pTile.main .pIc svg{transform:translateX(2px)}
+.pTile.off .pIc{color:var(--mute);border-color:rgba(170,184,218,.45)}
+.pTile kbd{position:absolute;top:8px;right:9px;font:700 11px/1.4 var(--ui);color:var(--mute);border:1px solid rgba(170,184,218,.32);border-radius:5px;padding:0 5px}
+@media (hover:none) and (pointer:coarse){.pTile kbd{display:none}}
+@media(max-width:560px){.pGrid{grid-template-columns:1fr 1fr}.pIc{width:62px;height:62px}}
+@media (max-height:500px) and (orientation:landscape){.pauseCard{padding:14px 18px}.pHorn{display:none}.pIc{width:54px;height:54px}.pIc svg{width:26px;height:26px}.pTile{padding:12px 6px 10px;gap:8px}}
+
+/* ===== снежки и сугробы ===== */
+#snowBtn b{min-width:22px;height:22px;border-radius:11px;display:inline-grid;place-items:center;background:rgba(243,246,251,.16);font-size:13px;font-weight:800;padding:0 5px}
+#snowBtn.empty{color:var(--mute)}#snowBtn.empty b{background:rgba(224,67,58,.35);color:#fff}
+#snowBtn.got{animation:snowGot .5s ease-out}
+@keyframes snowGot{30%{transform:scale(1.12);border-color:#fff}}
+.frost{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .35s;
+ background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(225,238,255,.38) 100%);box-shadow:inset 0 0 70px 10px rgba(220,235,255,.45)}
+.frost.on{opacity:1}
+.loadIn .howList li:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:701px){.loadIn .howList li:last-child:nth-child(odd){grid-column:auto}}
+/* на больших экранах кнопка ровно в центре экрана, описание главы над ней */
+@media (min-width:901px) and (min-height:760px){
+ .mCenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(580px,90vw);display:block;z-index:2}
+ .mCenter .selDesc{position:absolute;left:0;right:0;bottom:calc(100% + 22px);width:auto}
+ .mCenter #playBtn{margin:0 auto;display:flex}
+ .tickets{grid-row:3}
+}
+/* телефон в портрете: кнопки управления только с иконками, счётчик снежков остаётся */
+@media(max-width:700px){
+ .ctrl{gap:6px;left:auto}
+ .ctrl .btn span{display:none}
+ .ctrl .btn{min-width:50px;min-height:50px;padding:0 12px;gap:6px}
+ .ctrl .btn svg{width:24px;height:24px}
+}
