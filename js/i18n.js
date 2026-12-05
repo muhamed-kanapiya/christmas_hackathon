@@ -354,6 +354,33 @@ en:{restartShort:'Restart',snowBtn:'Snowball',
   trenchDone:'The King wrecked the trench and dragged the soldier into a cage. Crowns left: {n}. Lead the army to the next trench!',trenchLastDone:'The King wrecked the trench…'}}};
 const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k]}};
 for(const l in X){merge(D[l],X[l]);for(const id of ['wake','yard','mine','square'])if(D[l].tips[id].length<5)D[l].tips[id].push(X[l].tipSnow)}
+/* дополнения: усталость мышей, подсказка-стрелка, титры, ошибки графики */
+const X2={
+ru:{arrowTip:'Золотые стрелки у ног показывают, куда идти.',
+ h:{seen:'Тебя заметили! Беги: мышь долго не выдержит погоню. Сверни на лёд или в сугроб, чтобы она тебя потеряла.',tired:'Мышь выдохлась и села отдышаться. Уходи, пока она отдыхает!'},
+ gl:{lost:'Видеопамять устройства переполнилась. Перезапускаю графику…',fail:'Браузер не смог запустить 3D-графику.',reload:'Перезагрузить',err:'Ошибка в игре:'},
+ cr:{win:'Победа!',winSub:'Мышиный король повержен, Рождество спасено.',time:'Время финала',stars:'Звёзды за главы',finds:'Находки',team:'Команда',
+  roleM:'идея и геймдизайн, код, уровни, финал',roleA:'арт и модели, музыка, тексты, перевод',based:'По мотивам',basedText:'Э. Т. А. Гофман, «Щелкунчик и Мышиный король» (1816)',
+  music:'Музыка',musicText:'Наши треки и рождественские мелодии в нашей аранжировке: «Щедрик» Леонтовича, «Jingle Bells», «God Rest Ye Merry Gentlemen»',
+  tools:'Модели и инструменты',toolsText:'Kenney (CC0), Higgsfield, three.js, Web Audio',made:'Сделано за 56 часов',madeText:'Рождественский геймдев-хакатон Terricon Valley, Караганда, 2026',
+  thanks:'Спасибо за игру!',thanks2:'Караганда спит спокойно.',end:'Рождество спасено!'}},
+kk:{arrowTip:'Аяқ астындағы алтын жебелер қайда бару керегін көрсетеді.',
+ h:{seen:'Сені байқап қалды! Қаш: тышқан қуғынға ұзақ шыдамайды. Ізіңді жоғалту үшін мұзға немесе қар үйіндісіне бұрыл.',tired:'Тышқан шаршап, демалуға отырды. Ол тынығып жатқанда кетіп қал!'},
+ gl:{lost:'Құрылғының бейне жады толып кетті. Графиканы қайта іске қосып жатырмын…',fail:'Браузер 3D графиканы іске қоса алмады.',reload:'Қайта жүктеу',err:'Ойындағы қате:'},
+ cr:{win:'Жеңіс!',winSub:'Тышқан патша жеңілді, мереке аман қалды.',time:'Финал уақыты',stars:'Тараулардағы жұлдыздар',finds:'Олжалар',team:'Команда',
+  roleM:'идея мен геймдизайн, код, деңгейлер, финал',roleA:'арт пен модельдер, музыка, мәтіндер, аударма',based:'Желісімен',basedText:'Э. Т. А. Гофман, «Щелкунчик пен Тышқан патша» (1816)',
+  music:'Музыка',musicText:'Өз әуендеріміз және біздің өңдеудегі рождестволық әуендер: Леонтовичтің «Щедригі», «Jingle Bells», «God Rest Ye Merry Gentlemen»',
+  tools:'Модельдер мен құралдар',toolsText:'Kenney (CC0), Higgsfield, three.js, Web Audio',made:'56 сағатта жасалды',madeText:'Terricon Valley Рождестволық геймдев-хакатоны, Қарағанды, 2026',
+  thanks:'Ойнағаныңызға рақмет!',thanks2:'Қарағанды тыныш ұйықтап жатыр.',end:'Мереке аман қалды!'}},
+en:{arrowTip:'The golden arrows at your feet show where to go.',
+ h:{seen:'You’ve been spotted! Run: a mouse can’t keep up a chase for long. Turn onto ice or into a snowdrift to lose it.',tired:'The mouse ran out of breath and sat down to rest. Get away while it recovers!'},
+ gl:{lost:'The device ran out of video memory. Restarting the graphics…',fail:'The browser couldn’t start 3D graphics.',reload:'Reload',err:'Game error:'},
+ cr:{win:'Victory!',winSub:'The Mouse King is defeated, and Christmas is saved.',time:'Finale time',stars:'Chapter stars',finds:'Finds',team:'Team',
+  roleM:'idea and game design, code, levels, finale',roleA:'art and models, music, texts, translation',based:'Based on',basedText:'E. T. A. Hoffmann, “The Nutcracker and the Mouse King” (1816)',
+  music:'Music',musicText:'Our own tracks plus Christmas melodies in our arrangement: Leontovych’s “Shchedryk”, “Jingle Bells”, “God Rest Ye Merry Gentlemen”',
+  tools:'Models and tools',toolsText:'Kenney (CC0), Higgsfield, three.js, Web Audio',made:'Made in 56 hours',madeText:'Terricon Valley Christmas Gamedev Hackathon, Karaganda, 2026',
+  thanks:'Thanks for playing!',thanks2:'Karaganda sleeps soundly.',end:'Christmas is saved!'}}};
+for(const l in X2)merge(D[l],X2[l]);
 let lang='ru';
 try{const s=localStorage.getItem('st_lang');if(s&&D[s])lang=s;else{const n=(navigator.language||'ru').slice(0,2);lang=n==='kk'?'kk':n==='en'?'en':'ru'}}catch(e){}
 function get(k){return k.split('.').reduce((o,p)=>o==null?o:o[p],D[lang])}
