@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const wrap=$('game'),cv=$('cv');
 const WX=12.6,WZ=8.6,RANGE=5.6,FOV=1.2,DAWN=150,MAXP=520;
-const SP={walk:4.0,patrol:1.9,track:2.7,chase:3.5};
+const SP={walk:3.0,sneak:1.5,patrol:1.9,track:2.7,chase:3.5};
 const OBS=[[0.7,-3.3,3.3,-0.7],[-9.5,-7.1,-4.5,-4.9],[4.5,2,7.5,4],[7,-8.6,11,-6.6],[-12.8,-0.6,-12,2.6],[-3.75,3.25,-2.25,4.75]];
 const ICE={x:6.6,z:-1.2,rx:3.0,rz:1.9},WARM={x:-10.4,z:1,r:2.7};
 const SOLD=[[-11.2,6.8],[11.3,-4.2],[-11.3,-7.9]];
@@ -94,8 +94,10 @@ function snowman(){const g=new THREE.Group();
  g.add(mesh(new THREE.CylinderGeometry(0.2,0.22,0.3,12),M.black,0,1.92,0));return g}
 
 const heroG=nutcracker();scene.add(heroG);
-const MODELS={},MODEL_LIST={hero:['assets/models/nutcracker.glb',2.2],mouse:['assets/models/mouse.glb',1.6],soldier:['assets/models/soldier.glb',1.9],tree:['assets/models/tree.glb',3.6]};
-let heroMixer=null;
+const MODELS={},MODEL_LIST={hero:['nutcracker',2.2],heroWalk:['nutcracker_walk',2.2],mouse:['mouse',1.6],mouseRun:['mouse_run',1.6],
+ soldier:['soldier',1.9],sleep:['soldier_sleep',1.9],wake:['soldier_wake',1.9],tree:['tree',3.6]};
+const CLIPS={hero:{sneak:'hero',walk:'heroWalk'},mouse:{walk:'mouse',run:'mouseRun'},sleep:{doze:'sleep'},wake:{wake:'wake'}};
+let heroRig=null;
 function modelBox(obj){obj.updateMatrixWorld(true);const b=new THREE.Box3();let skinned=false;
  obj.traverse(o=>{if(o.isBone){skinned=true;const v=new THREE.Vector3();o.getWorldPosition(v);b.expandByPoint(v)}});
  if(!skinned)return new THREE.Box3().setFromObject(obj);b.max.y+=(b.max.y-b.min.y)*0.12;return b}
@@ -103,14 +105,30 @@ function fitModel(obj,h){const b=modelBox(obj),sz=new THREE.Vector3();b.getSize(
  const b2=modelBox(obj),c=new THREE.Vector3();b2.getCenter(c);obj.position.x-=c.x;obj.position.z-=c.z;obj.position.y-=b2.min.y;
  let rig=false;obj.traverse(o=>{if(o.isBone)rig=true;if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
  const w=new THREE.Group(),r=new THREE.Group();r.rotation.y=rig?Math.PI:0;r.add(obj);w.add(r);return w}
-function makeModel(k){const g=MODELS[k];if(!g)return null;const sc=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(g.scene):g.scene.clone();
- const w=fitModel(sc,MODEL_LIST[k][1]);let mixer=null;if(g.animations&&g.animations.length){mixer=new THREE.AnimationMixer(sc);mixer.clipAction(g.animations[0]).play()}return{w,mixer}}
+const VNAT={};
+function natSpeed(sc,clip){let foot=null;sc.traverse(o=>{if(!foot&&o.isBone&&/LeftFoot$/.test(o.name))foot=o});if(!foot)return 0;
+ const mx=new THREE.AnimationMixer(sc);mx.clipAction(clip).play();let sum=0,pz=null;const v=new THREE.Vector3();
+ for(let i=0;i<=120;i++){mx.setTime(clip.duration*i/120);sc.updateMatrixWorld(true);foot.getWorldPosition(v);if(pz!==null)sum+=Math.abs(v.z-pz);pz=v.z}
+ mx.stopAllAction();mx.uncacheRoot(sc);return sum/(1.2*clip.duration)}
+function makeRig(k){const g=MODELS[k];if(!g)return null;const sc=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(g.scene):g.scene.clone();
+ const w=fitModel(sc,MODEL_LIST[k][1]),rig={w,mixer:null,actions:{},cur:null};const list=CLIPS[k];if(!list)return rig;
+ for(const name in list){const src=MODELS[list[name]];const clip=src&&src.animations&&src.animations[0];if(!clip)continue;
+  const key=k+'.'+name;if(VNAT[key]===undefined)VNAT[key]=natSpeed(sc,clip);
+  if(!rig.mixer)rig.mixer=new THREE.AnimationMixer(sc);rig.actions[name]={a:rig.mixer.clipAction(clip),v:VNAT[key],d:clip.duration}}
+ return rig}
+function setAnim(r,name,ts,once){if(!r||!r.mixer)return;const A=r.actions[name]||Object.values(r.actions)[0];if(!A)return;
+ if(r.cur!==A){if(r.cur)r.cur.a.fadeOut(0.2);A.a.reset();if(once){A.a.setLoop(THREE.LoopOnce,1);A.a.clampWhenFinished=true}A.a.fadeIn(0.2).play();r.cur=A}A.a.timeScale=ts}
+const ANIM_K=1;
+const rateOf=(r,name,sp)=>{const A=r&&r.actions[name];return A&&A.v>0.05?Math.max(0.6,Math.min(2.4,sp/(A.v*ANIM_K))):1};
 const clearKids=o=>{while(o.children.length)o.remove(o.children[0])};
 function loadModels(done){if(!THREE.GLTFLoader){done();return}const L=new THREE.GLTFLoader(),keys=Object.keys(MODEL_LIST);let left=keys.length;
- keys.forEach(k=>L.load(MODEL_LIST[k][0],g=>{MODELS[k]=g;if(--left===0)done()},undefined,()=>{if(--left===0)done()}))}
-function applyModels(){const h=makeModel('hero');if(h){clearKids(heroG);heroG.add(h.w);heroMixer=h.mixer}
- const t=makeModel('tree');if(t){clearKids(tree);tree.add(t.w)}
- for(const s of soldiers){const m=makeModel('soldier');if(m){clearKids(s.b);s.b.add(m.w)}}}
+ keys.forEach(k=>L.load('assets/models/'+MODEL_LIST[k][0]+'.glb',g=>{MODELS[k]=g;if(--left===0)done()},undefined,()=>{if(--left===0)done()}))}
+function soldierLook(s,mode){s.mode=mode;s.t=0;const k=mode==='sleep'?'sleep':mode==='wake'?'wake':'soldier';const r=makeRig(k);
+ if(!r){if(mode==='sleep'){s.b.rotation.z=Math.PI/2;s.b.position.set(0,0.3,0)}return}
+ clearKids(s.b);s.b.rotation.z=0;s.b.position.set(0,0,0);s.b.add(r.w);s.rig=r;
+ if(mode==='sleep')setAnim(r,'doze',0.8);if(mode==='wake')setAnim(r,'wake',1.2,true)}
+function applyModels(){const h=makeRig('hero');if(h){clearKids(heroG);heroG.add(h.w);heroRig=h}
+ const t=makeRig('tree');if(t){clearKids(tree);tree.add(t.w)}}
 const prMesh=new THREE.InstancedMesh(new THREE.CircleGeometry(0.13,10),new THREE.MeshBasicMaterial({color:0x5c74b0}),MAXP);scene.add(prMesh);
 const PR=[];for(let i=0;i<MAXP;i++)PR.push({x:0,z:0,h:0,born:-99,life:0,seq:-1});
 const dummy=new THREE.Object3D();
@@ -124,6 +142,7 @@ const soldiers=SOLD.map(p=>{const s=soldierMesh();scene.add(s.g);s.g.position.se
  const prog=mesh(new THREE.RingGeometry(0.85,1.0,40,1,0,0.001),new THREE.MeshBasicMaterial({color:0xf2c14e,side:THREE.DoubleSide}),0,0.06,0,false);prog.rotation.x=-Math.PI/2;s.g.add(prog);
  return{x:p[0],z:p[1],g:s.g,b:s.b,ring,prog,p:0,awake:false,lp:-1}});
 
+let sneakT=false;const sneaking=()=>!!(keys.ShiftLeft||keys.ShiftRight||sneakT);
 let state='menu',keys={},drag=null,clock=0,p,mice=[],lures=[],seq=0,stepAcc=0,side=1,alert=0,timeLeft=DAWN,metelNext=30,metel=0,
  lureN=2,spotted=0,hintT=0,warned=false,done={},ended=false,tPlay=0,lastSeen=false;
 
@@ -132,12 +151,12 @@ function once(k,t,sec){if(done[k])return;done[k]=1;hint(t,sec)}
 function reset(){mice.forEach(m=>scene.remove(m.g));lures.forEach(l=>scene.remove(l.g));mice=[];lures=[];
  p={x:0,z:7.6,vx:0,vz:0,h:Math.PI};PR.forEach(q=>{q.born=-99;q.seq=-1});seq=0;stepAcc=0;alert=0;timeLeft=DAWN;metelNext=30;metel=0;lureN=2;spotted=0;
  warned=false;done={};ended=false;tPlay=0;clock=0;
- soldiers.forEach(s=>{s.p=0;s.awake=false;s.b.rotation.z=Math.PI/2;s.b.position.set(0,0.3,0);s.ring.visible=true;s.lp=-1});
- PATHS.forEach((path,i)=>{const mm=makeModel('mouse'),g=mm?mm.w:mouseMesh();scene.add(g);
+ soldiers.forEach(s=>{s.p=0;s.awake=false;s.ring.visible=true;s.prog.visible=true;s.lp=-1;soldierLook(s,'sleep')});
+ PATHS.forEach((path,i)=>{const mm=makeRig('mouse'),g=mm?mm.w:mouseMesh();scene.add(g);
   const cone=new THREE.Mesh(new THREE.CircleGeometry(RANGE,24,-FOV/2,FOV),new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:0.3,depthWrite:false}));
   cone.rotation.x=-Math.PI/2;const cg=new THREE.Group();cg.rotation.y=-Math.PI/2;cg.position.y=0.04;cg.add(cone);g.add(cg);
   const ex=label('!','#e0433a'),qu=label('?','#f2c14e');g.add(ex);g.add(qu);
-  mice.push({x:path[0][0],z:path[0][1],h:0,r:0.45,path,wi:1,state:'patrol',t:0,cur:-1,lx:0,lz:0,lost:0,scan:i*0.07,g,cone,ex,qu,lure:null,ph:Math.random()*6,mixer:mm&&mm.mixer})});
+  mice.push({x:path[0][0],z:path[0][1],h:0,r:0.45,path,wi:1,state:'patrol',t:0,cur:-1,lx:0,lz:0,lost:0,scan:i*0.07,g,cone,ex,qu,lure:null,ph:Math.random()*6,rig:mm})});
  hint('Разбуди трёх солдатиков в золотых кругах. Иди: WASD или стрелки, на телефоне тяни пальцем.',6)}
 
 const onIce=(x,z)=>((x-ICE.x)/ICE.rx)**2+((z-ICE.z)/ICE.rz)**2<1;
@@ -156,7 +175,7 @@ function prBySeq(s){const q=PR[s%MAXP];return q.seq===s&&alive(q)?q:null}
 function nextPr(q){for(let k=1;k<4;k++){const n=prBySeq(q.seq+k);if(n&&Math.hypot(n.x-q.x,n.z-q.z)<2.4)return n}return null}
 function findPr(m,rng){let best=null;for(const q of PR)if(alive(q)&&sees(m,q.x,q.z,rng)&&(!best||q.seq>best.seq))best=q;return best}
 function turn(m,to,rate,dt){let a=to-m.h;a=Math.atan2(Math.sin(a),Math.cos(a));m.h+=Math.max(-rate*dt,Math.min(rate*dt,a))}
-function go(m,tx,tz,sp,dt){const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);if(d>0.05){const s=Math.min(sp*dt,d);m.x+=dx/d*s;m.z+=dz/d*s;turn(m,Math.atan2(dx,dz),7,dt);m.vx=m.vz=0;collide(m,m.r)}return d}
+function go(m,tx,tz,sp,dt){const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);if(d>0.05){const s=Math.min(sp*dt,d);turn(m,Math.atan2(dx,dz),9,dt);let fa=Math.atan2(dx,dz)-m.h;fa=Math.abs(Math.atan2(Math.sin(fa),Math.cos(fa)));const f=fa>1.2?0.15:1;m.x+=dx/d*s*f;m.z+=dz/d*s*f;m.vx=m.vz=0;collide(m,m.r)}return d}
 
 function placeLure(){if(state!=='play'||lureN<=0)return;lureN--;$('lureBtn').classList.remove('pulse');
  const s={x:p.x-Math.sin(p.h)*0.9,z:p.z-Math.cos(p.h)*0.9,vx:0,vz:0,life:14,g:snowman(),sc:0};collide(s,0.5);s.g.position.set(s.x,0,s.z);scene.add(s.g);lures.push(s);
@@ -168,16 +187,17 @@ function update(dt){
  let ix=0,iz=0;
  if(drag){ix=drag.dx;iz=drag.dz}else{ix=((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0);iz=((keys.ArrowDown||keys.KeyS)?1:0)-((keys.ArrowUp||keys.KeyW)?1:0)}
  const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
- const ic=onIce(p.x,p.z),acc=ic?2.6:22;
- p.vx+=(ix*SP.walk-p.vx)*Math.min(1,acc*dt);p.vz+=(iz*SP.walk-p.vz)*Math.min(1,acc*dt);
+ const ic=onIce(p.x,p.z),acc=ic?2.6:22,sn=sneaking();const ws=sn?SP.sneak:SP.walk;
+ p.vx+=(ix*ws-p.vx)*Math.min(1,acc*dt);p.vz+=(iz*ws-p.vz)*Math.min(1,acc*dt);
  if(ic&&il<0.1){p.vx*=0.995;p.vz*=0.995}
  p.x+=p.vx*dt;p.z+=p.vz*dt;collide(p,0.5);
- const spd=Math.hypot(p.vx,p.vz);if(spd>0.4)turn(p,Math.atan2(p.vx,p.vz),10,dt);
+ const spd=Math.hypot(p.vx,p.vz);if(spd>0.4)turn(p,Math.atan2(p.vx,p.vz),18,dt);
  if(ic)once('ice','Лёд: следов не остаётся, но тебя заносит. Хорошо, чтобы оборвать след.',4);
  if(inWarm(p.x,p.z))once('warm','Батарея: здесь следы тают за секунду.',4);
  if(!ic&&spd>0.5){stepAcc+=spd*dt;if(stepAcc>0.55){stepAcc=0;side=-side;const q=PR[seq%MAXP];
-  q.x=p.x+Math.cos(p.h)*0.14*side;q.z=p.z-Math.sin(p.h)*0.14*side;q.h=p.h;q.born=clock;q.life=inWarm(p.x,p.z)?1.2:28;q.seq=seq++;
+  q.x=p.x+Math.cos(p.h)*0.14*side;q.z=p.z-Math.sin(p.h)*0.14*side;q.h=p.h;q.born=clock;q.life=inWarm(p.x,p.z)?1.2:sn?9:28;q.k=sn?0.65:1;q.seq=seq++;
   sfx.noise(0.05,0.035,1800);
+  if(seq===40)once('sneak','Зажми Shift или кнопку «Красться»: идёшь медленнее, зато следы мельче и тают за 9 секунд.',6);
   if(seq===8)hint('Видишь? За тобой остаются следы. Мыши идут по следам, а не только смотрят.',5)}}
 
  metelNext-=dt;if(metelNext<4&&!warned){warned=true;hint('Метель через 3 секунды: заметёт все следы и ослепит мышей.',3)}
@@ -205,7 +225,7 @@ function update(dt){
 
  for(const s of soldiers){if(s.awake)continue;
   if(Math.hypot(s.x-p.x,s.z-p.z)<1.4)s.p+=dt/1.1;else s.p=Math.max(0,s.p-dt*0.8);
-  if(s.p>=1){s.awake=true;s.ring.visible=false;s.prog.visible=false;[523,659,784].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.25,'triangle',0.12),i*110));
+  if(s.p>=1){s.awake=true;s.ring.visible=false;s.prog.visible=false;soldierLook(s,'wake');[523,659,784].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.25,'triangle',0.12),i*110));
    const n=soldiers.filter(x=>x.awake).length;
    if(n===1){hint('Солдатик проснулся! Если мыши мешают, слепи снеговика-приманку: E или кнопка.',5);$('lureBtn').classList.add('pulse')}
    else if(n<3)hint('Проснулись '+n+' из 3.',3)}}
@@ -228,16 +248,17 @@ function finish(win,why){if(ended)return;ended=true;state='end';stopAll();$('fla
  if(win){if(!playM('win',0.7))[523,659,784,1047].forEach((f,i)=>setTimeout(()=>sfx.tone(f,0.3,'triangle',0.12),i*140))}else if(!playM('lose',0.7))sfx.tone(260,0.8,'sawtooth',0.1,90)}
 
 function draw(dt){
- if(p){const hs=Math.hypot(p.vx,p.vz);heroG.position.set(p.x,heroMixer?0:Math.abs(Math.sin(clock*10))*0.06*Math.min(1,hs),p.z);heroG.rotation.y=p.h;
-  if(heroMixer){heroMixer.timeScale=hs>0.4?Math.min(1.8,hs/2.4):0;heroMixer.update(dt)}}
- for(const m of mice){m.g.position.set(m.x,m.mixer?0:Math.abs(Math.sin(clock*11+m.ph))*0.06,m.z);m.g.rotation.y=m.h;
-  if(m.mixer){m.mixer.timeScale=m.state==='chase'?1.7:m.state==='lost'?0.15:m.state==='track'?1.3:1;m.mixer.update(dt)}
+ if(p){const hs=Math.hypot(p.vx,p.vz);heroG.position.set(p.x,heroRig?0:Math.abs(Math.sin(clock*10))*0.06*Math.min(1,hs),p.z);heroG.rotation.y=p.h;
+  if(heroRig&&heroRig.mixer){if(hs>0.3){const n=sneaking()?'sneak':'walk';setAnim(heroRig,n,rateOf(heroRig,n,hs))}else if(heroRig.cur)heroRig.cur.a.timeScale=0;heroRig.mixer.update(dt)}}
+ for(const m of mice){m.g.position.set(m.x,m.rig?0:Math.abs(Math.sin(clock*11+m.ph))*0.06,m.z);m.g.rotation.y=m.h;
+  if(m.rig&&m.rig.mixer){const ms=m.state==='chase'?SP.chase:m.state==='track'?SP.track:m.state==='patrol'?SP.patrol:m.state==='lure'&&m.t>=3?SP.track:0,n=m.state==='chase'?'run':'walk';setAnim(m.rig,n,ms?rateOf(m.rig,n,ms):0.05);m.rig.mixer.update(dt)}
   const ch=m.state==='chase';m.cone.material.color.setHex(ch?0xff5a4a:m.state==='track'?0xffb347:0xffe27a);m.cone.material.opacity=ch?0.42:0.3;
   m.cone.scale.setScalar(metel>0?0.5:1);m.ex.visible=ch;m.qu.visible=m.state==='track'||m.state==='lost'||m.state==='lure'}
  for(let i=0;i<MAXP;i++){const q=PR[i],a=q.seq<0?1:(clock-q.born)/q.life,s=q.seq<0||a>=1?0:Math.min(1,(1-a)*1.6);
-  dummy.position.set(q.x,0.02,q.z);dummy.rotation.set(-Math.PI/2,0,-q.h);dummy.scale.set(s,s*1.7,s);dummy.updateMatrix();prMesh.setMatrixAt(i,dummy.matrix)}
+  dummy.position.set(q.x,0.02,q.z);dummy.rotation.set(-Math.PI/2,0,-q.h);dummy.scale.set(s*(q.k||1),s*1.7*(q.k||1),s);dummy.updateMatrix();prMesh.setMatrixAt(i,dummy.matrix)}
  prMesh.instanceMatrix.needsUpdate=true;
- for(const s of soldiers){if(s.awake){s.b.rotation.z*=0.88;s.b.position.y*=0.88}else{s.ring.scale.setScalar(1+Math.sin(clock*3)*0.06);
+ for(const s of soldiers){if(s.rig&&s.rig.mixer)s.rig.mixer.update(dt);if(s.mode==='wake'){s.t+=dt;const A=s.rig&&s.rig.actions.wake;if(!A||s.t>A.d/1.2+0.3)soldierLook(s,'stand')}
+  if(s.awake){if(!s.rig){s.b.rotation.z*=0.88;s.b.position.y*=0.88}}else{s.ring.scale.setScalar(1+Math.sin(clock*3)*0.06);
   if(Math.abs(s.p-s.lp)>0.01){s.lp=s.p;s.prog.geometry.dispose();s.prog.geometry=new THREE.RingGeometry(0.85,1.0,40,1,0,Math.max(0.001,s.p*Math.PI*2))}}}
  for(const l of lures){l.sc=Math.min(1,l.sc+dt*4);l.g.scale.setScalar(l.life<0?Math.max(0.01,1+l.life*1.6):l.sc)}
  const fs=metel>0?7:1.1,wind=metel>0?5:0.3;
@@ -250,7 +271,7 @@ function draw(dt){
 }
 
 function resize(){const w=wrap.clientWidth,h=wrap.clientHeight,a=w/h;renderer.setSize(w,h,false);cam.aspect=a;
- const dist=Math.max(30,40/a);cam.position.copy(camDir).multiplyScalar(dist);cam.lookAt(0,0,0.9);cam.updateProjectionMatrix()}
+ const dist=Math.max(31,41/a);cam.position.copy(camDir).multiplyScalar(dist);cam.lookAt(0,0,0.3);cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(wrap);resize();
 
 const sfx={ac:null,out:null,on:true,
@@ -281,9 +302,10 @@ loadModels(()=>{applyModels();reset();state='menu';$('hint').classList.remove('s
 $('playBtn').addEventListener('click',()=>{sfx.init();try{sfx.ac&&sfx.ac.resume()}catch(e){}$('ovStart').hidden=true;reset();state='play';stopAll();playM('stealth',0.45);playM('chase',0);cv.focus()});
 $('againBtn').addEventListener('click',()=>{$('ovEnd').hidden=true;reset();state='play';stopAll();playM('stealth',0.45);playM('chase',0);cv.focus()});
 $('lureBtn').addEventListener('click',placeLure);
+$('sneakBtn').addEventListener('click',()=>{sneakT=!sneakT;$('sneakBtn').classList.toggle('on',sneakT);$('sneakBtn').setAttribute('aria-pressed',sneakT)});
 $('muteBtn').addEventListener('click',()=>{sfx.on=!sfx.on;$('muteBtn').textContent='Звук: '+(sfx.on?'вкл':'выкл');if(!sfx.on)stopAll();else if(state==='play'){playM('stealth',0.45);playM('chase',0)}});
 addEventListener('keydown',e=>{if(state!=='play')return;if(e.code==='KeyE'){placeLure();e.preventDefault();return}
- if(/^(Arrow|Key[WASD])/.test(e.code)){keys[e.code]=true;e.preventDefault()}});
+ if(/^(Arrow|Key[WASD]|Shift)/.test(e.code)){keys[e.code]=true;e.preventDefault()}});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{keys={}});
 cv.addEventListener('pointerdown',e=>{if(state!=='play')return;drag={x:e.clientX,y:e.clientY,dx:0,dz:0};try{cv.setPointerCapture(e.pointerId)}catch(err){}});
