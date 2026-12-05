@@ -300,8 +300,35 @@ def jingle_minor(path):
     m.render(total * BAR + .5, path)
 
 
+# ---------- 4. Пауза: «Тихая ночь» (Грубер, 1818) на музыкальной шкатулке ----------
+def pause_lullaby(path):
+    bpm = 80; B = 60 / bpm; BAR = 3 * B
+    T = lambda bar, beat: (bar*3 + beat) * B
+    S = [[('G4', 1.5), ('A4', .5), ('G4', 1)], [('E4', 3)], [('G4', 1.5), ('A4', .5), ('G4', 1)], [('E4', 3)],
+         [('D5', 2), ('D5', 1)], [('B4', 3)], [('C5', 2), ('C5', 1)], [('G4', 3)],
+         [('A4', 2), ('A4', 1)], [('C5', 1.5), ('B4', .5), ('A4', 1)], [('G4', 1.5), ('A4', .5), ('G4', 1)], [('E4', 3)],
+         [('A4', 2), ('A4', 1)], [('C5', 1.5), ('B4', .5), ('A4', 1)], [('G4', 1.5), ('A4', .5), ('G4', 1)], [('E4', 3)],
+         [('D5', 2), ('D5', 1)], [('F5', 1.5), ('D5', .5), ('B4', 1)], [('C5', 3)], [('E5', 3)],
+         [('C5', 1.5), ('G4', .5), ('E4', 1)], [('G4', 1.5), ('F4', .5), ('D4', 1)], [('C4', 3)], [('C4', 3)]]
+    CH = ['C', 'C', 'C', 'C', 'G7', 'G7', 'C', 'C', 'F', 'F', 'C', 'C', 'F', 'F', 'C', 'C', 'G7', 'G7', 'C', 'C', 'C', 'G7', 'C', 'C']
+    CHN = {'C': ['C3', 'G3', 'E4'], 'G7': ['G2', 'F3', 'B3'], 'F': ['F2', 'C3', 'A3']}
+    m = Mix(len(S) * BAR)
+    for bar, notes in enumerate(S):
+        beat = 0.0
+        for n, d in notes:
+            m.add(musicbox(hz(midi(n) + 12), d*B, .5), T(bar, beat), .1, rev=.55)
+            beat += d
+        for k, n in enumerate(CHN[CH[bar]]):
+            m.add(celesta(hz(n), .9*B, .16 if k else .22), T(bar, k), -.2, rev=.6)
+        m.add(pad(hz(CHN[CH[bar]][0]), BAR*.98, .06), T(bar, 0), 0, rev=.6)
+    m.render(len(S) * BAR + 1.0, path)
+
+
 if __name__ == '__main__':
     out = sys.argv[1]
+    if len(sys.argv) > 2 and sys.argv[2] == 'pause':
+        pause_lullaby(out + '/pause.mp3'); sys.exit()
+    pause_lullaby(out + '/pause.mp3')
     night_bells(out + '/night_bells.mp3')
     sneak_carol(out + '/sneak_carol.mp3')
     jingle_minor(out + '/jingle_minor.mp3')
