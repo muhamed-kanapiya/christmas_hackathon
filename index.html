@@ -15,29 +15,49 @@
   <div class="flash" id="flash"></div>
   <div class="hud">
     <div class="pill"><span id="hSoldL">Солдатики</span><b id="hSold">0 из 3</b></div>
-    <div class="pill" id="pTime"><span>До рассвета</span><b id="hTime">3:00</b></div>
+    <div class="pill lvl2"><span>Армия</span><b id="hArmy">3 из 3</b></div>
+    <div class="pill" id="pTime"><span>До рассвета</span><b id="hTime">4:00</b></div>
     <div class="pill lvl1" id="pMetel"><span>Метель через</span><b id="hMetel">30 с</b></div>
     <div class="pill"><span>Снеговики</span><b id="hLure">2</b></div>
-    <div class="pill alert lvl1"><span>Тревога</span><div class="bar"><i id="hAlert"></i></div></div>
-  </div>
+      </div>
   <div class="goal"><span id="goal">Разбуди солдатиков</span><b id="goalN">0 из 3</b></div>
   <div class="hint" id="hint"></div>
   <div class="ctrl">
+    <button class="btn" id="menuBtn" type="button" aria-label="Пауза">❚❚ Пауза<small>Esc</small></button>
     <button class="btn" id="muteBtn" type="button">Звук: вкл</button>
     <button class="btn lvl1" id="sneakBtn" type="button" aria-pressed="false">Красться<small>Shift</small></button>
     <button class="btn" id="lureBtn" type="button">Снеговик<small>E</small></button>
   </div>
 
-  <div class="ov hero" id="ovStart">
+  <div class="ov hero menu" id="ovStart">
     <div class="bgimg" id="sBg"><video id="sVid" muted loop playsinline autoplay preload="auto"></video></div>
-    <div class="heroIn">
-      <p class="k" id="sK">Ночь Щелкунчика · уровень 1 из 2</p>
-      <h1 class="logo">Следы на снегу</h1>
-      <h3 id="sTitle">Гостиная</h3>
-      <p id="sText">Мышиный король готовит набег. Прокрадись по заснеженной комнате и разбуди трёх солдатиков до рассвета. Каждый шаг оставляет след, а мыши идут по следам.</p>
-      <ul class="feats"><li><b>Следы</b>выдают тебя</li><li><b>Лёд</b>обрывает след</li><li><b>Метель</b>заметает всё</li></ul>
-      <button class="big" id="playBtn" type="button">Играть</button>
+    <div class="menuGrid">
+      <div class="heroIn">
+        <p class="k">Рождественский геймдев-хакатон · Terricon Valley</p>
+        <h1 class="logo">Следы на снегу</h1>
+        <p class="sub">Ночь Щелкунчика</p>
+        <div class="sel">
+          <p class="k" id="sK">Уровень 1 из 2</p>
+          <h3 id="sTitle">Ночь в доме</h3>
+          <p id="sText"></p>
+        </div>
+        <div class="menuBtns">
+          <button class="big" id="playBtn" type="button">Играть</button>
+          <button class="btn" id="menuSound" type="button">Звук: вкл</button>
+        </div>
+        <ul class="feats"><li><b>Тема</b>Щелкунчик и Мышиный король</li><li><b>Твист</b>Всё решает снег</li></ul>
+      </div>
+      <aside class="panel" aria-label="Меню">
+        <div class="tabs" role="tablist">
+          <button type="button" data-t="levels" class="on">Уровни</button>
+          <button type="button" data-t="how">Как играть</button>
+          <button type="button" data-t="records">Рекорды</button>
+          <button type="button" data-t="about">Об игре</button>
+        </div>
+        <div class="panelBody" id="panelBody"></div>
+      </aside>
     </div>
+    <footer class="credits">Караганда · зима · 2026 &nbsp;·&nbsp; управление: WASD / стрелки, Shift — красться, E — снеговик, Esc — пауза</footer>
   </div>
 
   <div class="ov how" id="ovHow" hidden>
@@ -48,13 +68,25 @@
     </div>
   </div>
 
+  <div class="ov how" id="ovPause" hidden>
+    <div class="card pauseCard">
+      <h2>Пауза</h2>
+      <p>Мыши замерли. Ночь подождёт.</p>
+      <div class="pauseBtns">
+        <button class="big" id="resumeBtn" type="button">Продолжить</button>
+        <button class="btn" id="restartBtn" type="button">Начать уровень заново</button>
+        <button class="btn" id="toMenuBtn" type="button">Выйти в меню</button>
+      </div>
+    </div>
+  </div>
+
   <div class="ov hero end" id="ovEnd" hidden>
     <div class="bgimg" id="eBg"></div>
     <div class="card">
       <p class="k" id="eK">Уровень 1 из 2</p>
       <h2 id="eTitle">Армия проснулась</h2>
       <p class="stars" id="eStars">★★★</p>
-      <div class="stats"><div>Время<b id="eTime">0:00</b></div><div>Замечен<b id="eSeen">0</b></div><div>Рекорд<b id="eBest">—</b></div></div>
+      <div class="stats"><div>Время<b id="eTime">0:00</b></div><div><span id="eSeenL">Замечен</span><b id="eSeen">0</b></div><div>Рекорд<b id="eBest">—</b></div></div>
       <p id="eText"></p>
       <button class="big" id="againBtn" type="button">Заново</button>
     </div>
