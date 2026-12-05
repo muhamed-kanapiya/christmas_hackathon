@@ -3,8 +3,9 @@ const $=id=>document.getElementById(id);
 const wrap=$('game'),cv=$('cv');
 const DBG=/[?&]debug/.test(location.search);
 /* настройки игрока: сложность, музыка, громкость, подсказки, графика */
-const SET=Object.assign({diff:'normal',mus:'mix',mv:0.8,sv:0.8,arrows:true,gfx:'auto',star:false},(()=>{try{return JSON.parse(localStorage.getItem('st_set'))||{}}catch(e){return{}}})());
+const SET=Object.assign({diff:'normal',mus:'orig',mv:0.8,sv:0.8,arrows:true,gfx:'auto',star:false},(()=>{try{return JSON.parse(localStorage.getItem('st_set'))||{}}catch(e){return{}}})());
 function saveSet(){try{localStorage.setItem('st_set',JSON.stringify(SET))}catch(e){}}
+if((SET.v||0)<2){SET.mus='orig';SET.v=2;saveSet()}/* студийная музыка Gemini стала основной */
 const DIFF={easy:{rng:0.82,fov:0.9,chase:0.9,stam:4.2,dawn:70,lure:3,snow:4,king:0.88,dash:3,print:0.7},normal:{rng:1,fov:1,chase:1,stam:5.5,dawn:0,lure:2,snow:3,king:1,dash:0,print:1},
  hard:{rng:1.15,fov:1.12,chase:1.08,stam:7.5,dawn:-45,lure:1,snow:2,king:1.1,dash:-2,print:1.3}};
 let DF=DIFF[SET.diff]||DIFF.normal;
@@ -829,11 +830,16 @@ function placeLure(){if(state!=='play'||lureN<=0)return;lureN--;$('lureBtn').cla
  if(king&&king.state==='chase'&&Math.hypot(king.x-s.x,king.z-s.z)<9){king.state='lure';king.lure=s;king.t=3}
  sfx.tone(520,0.15,'triangle',0.12,780);hint(tt(L.id==='king'?'h.lureKing':'h.lure'),3)}
 /* снежок: попал в мышь — оглушил, в короля — сбил с толку, промах шумит и отвлекает */
-function throwSnow(){if(state!=='play')return;if(snowN<=0){hint(tt('h.noSnow'),3);sfx.tone(180,0.12,'square',0.05);return}snowN--;
+function throwSnow(aim){if(state!=='play')return;if(snowN<=0){hint(tt('h.noSnow'),3);sfx.tone(180,0.12,'square',0.05);return}snowN--;
  let best=null,bd=1e9;const cand=king?mice.concat([king]):mice;
- for(const m of cand){if(m.state==='stun'||m.state==='fall')continue;const dx=m.x-p.x,dz=m.z-p.z,d=Math.hypot(dx,dz);if(d>8.5||d<0.3)continue;
+ if(aim){/* бросок мышью: герой разворачивается к курсору, снежок липнет к ближайшей цели рядом с прицелом */
+  if(Math.hypot(aim.x-p.x,aim.z-p.z)>0.2)p.h=Math.atan2(aim.x-p.x,aim.z-p.z);
+  for(const m of cand){if(m.state==='stun'||m.state==='fall')continue;const d=Math.hypot(m.x-p.x,m.z-p.z),r=Math.hypot(m.x-aim.x,m.z-aim.z);
+   if(d>10||d<0.3||r>(m===king?2.2:1.8)||blocked(p.x,p.z,m.x,m.z))continue;if(r<bd){bd=r;best=m}}}
+ else for(const m of cand){if(m.state==='stun'||m.state==='fall')continue;const dx=m.x-p.x,dz=m.z-p.z,d=Math.hypot(dx,dz);if(d>8.5||d<0.3)continue;
   let a=Math.atan2(dx,dz)-p.h;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));if(a>0.8||blocked(p.x,p.z,m.x,m.z))continue;const sc=d+a*5;if(sc<bd){bd=sc;best=m}}
- let tx,tz;if(best){tx=best.x;tz=best.z}else{const sx=Math.sin(p.h),sz=Math.cos(p.h);let d=6.5;for(let k=0.5;k<=6.5;k+=0.5)if(blocked(p.x,p.z,p.x+sx*k,p.z+sz*k)){d=Math.max(0.8,k-0.5);break}
+ let tx,tz;if(best){tx=best.x;tz=best.z}else{const sx=Math.sin(p.h),sz=Math.cos(p.h),max=aim?Math.max(0.8,Math.min(9,Math.hypot(aim.x-p.x,aim.z-p.z))):6.5;let d=max;
+  for(let k=0.5;k<=max;k+=0.5)if(blocked(p.x,p.z,p.x+sx*k,p.z+sz*k)){d=Math.max(0.8,k-0.5);break}
   tx=Math.max(-BX+0.3,Math.min(BX-0.3,p.x+sx*d));tz=Math.max(-BZ+0.3,Math.min(BZ-0.3,p.z+sz*d))}
  const to=best||{x:tx,z:tz},dur=Math.max(0.28,Math.hypot(tx-p.x,tz-p.z)/13);
  balls.push({sx:p.x+Math.sin(p.h)*0.45,sy:1.5,sz:p.z+Math.cos(p.h)*0.45,to,ey:best?(best===king?2.2:0.75):0.12,t:0,dur,hit:()=>snowHit(best,to)});
@@ -1048,7 +1054,7 @@ function wipeTo(cb,pos,dark){const w=$('wipe');w.classList.toggle('dark',!!dark)
 
 function showPair(pr,useB){if(!pr)return null;if(pr.a)pr.a.w.visible=!useB||!pr.b;if(pr.b)pr.b.w.visible=useB||!pr.a;return useB&&pr.b?pr.b:pr.a||pr.b}
 function updateCam(dt,snap){if(!p)return;const halfW=Math.tan(cam.fov*Math.PI/360)*camDist*cam.aspect;const mx=Math.max(0,BX+1.5-halfW*0.92);
- const tx=Math.max(-mx,Math.min(mx,p.x)),tz=Math.max(-BZ+9,Math.min(BZ-8.3,p.z));
+ const zo=cam.aspect<0.8?2.2:0,tx=Math.max(-mx,Math.min(mx,p.x)),tz=Math.max(-BZ+9,Math.min(BZ-8.3+zo,p.z+zo));
  const k=snap?1:Math.min(1,dt*3);camT.x+=(tx-camT.x)*k;camT.z+=(tz-camT.z)*k;
  const ef=camFly*camFly*(3-2*camFly),d=camDist*(1+ef*0.9)*(1-camZoom*camZoom*0.42);
  if(camZoom>0){camT.x+=(p.x-camT.x)*Math.min(1,dt*2.5);camT.z+=(p.z-camT.z)*Math.min(1,dt*2.5)}
@@ -1161,7 +1167,10 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-las
   if(!ok(L.stealth?curSt:L.music)){musT-=dt;if(musT<=0){const f=tune[note++%tune.length];if(f){sfx.tone(f,0.6,'sine',0.04);if(note%4===1)sfx.tone(f/2,1.2,'triangle',0.035)}musT=0.42}}}
  else{clock+=dt;if(state==='caught'){caughtT-=dt;if(caughtT<=0)finish(false,caughtWhy)}}
  const sv=state==='menu'||state==='intro'||state==='credits';if(sv!==snowVis||(sv&&snowAt!==state)){snowVis=sv;$('snowfx').classList.toggle('off',!sv);if(sv)snowUnder(state)}
+ const cover=state==='menu'||state==='load'||state==='intro'||state==='credits'||state==='end';if(cover!==uiOff){uiOff=cover;wrap.classList.toggle('uiOff',cover)}
+ if(cover)return;if(state==='pause'){pauseFr=(pauseFr+1)%20;if(pauseFr)return}
  draw(dt);renderer.render(scene,cam)}
+let uiOff=false,pauseFr=0;
 let snowVis=true,snowAt='';
 /* снег рисуется под интерфейсом экрана, а не поверх кнопок и текста */
 function snowUnder(st){const sf=$('snowfx'),ov=$(st==='menu'?'ovStart':st==='intro'?'ovIntro':'ovCredits'),ref=ov.querySelector(st==='menu'?'.mTop':st==='intro'?'.grain':'.crView');if(ref&&sf.nextSibling!==ref)ov.insertBefore(sf,ref);sf.style.zIndex='0';snowAt=st}
@@ -1189,10 +1198,25 @@ const HOW_BASE=['prints','eye','ice','walk','snow','star'];
 function setHTML(){const seg=(k,opts)=>'<div class="seg" role="group">'+opts.map(v=>'<button type="button" data-set="'+k+'" data-v="'+v+'" class="'+(SET[k]===v?'on':'')+'" aria-pressed="'+(SET[k]===v)+'">'+tt('set.'+v)+'</button>').join('')+'</div>';
  const all=secretsAll(),rng=k=>'<label class="rangeRow"><span>'+tt('set.'+k)+'</span><input type="range" min="0" max="1" step="0.05" data-set="'+k+'" value="'+SET[k]+'"><b>'+Math.round(SET[k]*100)+'</b></label>';
  return '<div class="set"><h4>'+tt('set.diff')+'</h4>'+seg('diff',['easy','normal','hard'])+'<p class="setNote">'+tt('set.d'+SET.diff[0].toUpperCase()+SET.diff.slice(1))+' '+tt('set.applyNext')+'</p>'+
-  '<h4>'+tt('set.mus')+'</h4>'+seg('mus',['mix','orig','carols'])+'<h4>'+tt('set.vol')+'</h4>'+rng('mv')+rng('sv')+
+  '<h4>'+tt('set.mus')+'</h4>'+seg('mus',['orig','mix','carols'])+'<p class="setNote">'+tt('set.musNote')+'</p><h4>'+tt('set.listen')+'</h4>'+trkHTML()+'<h4>'+tt('set.vol')+'</h4>'+rng('mv')+rng('sv')+
   '<h4>'+tt('set.hints')+'</h4><label class="tog"><input type="checkbox" data-set="arrows"'+(SET.arrows?' checked':'')+'>'+tt('set.arrows')+'</label>'+
   '<label class="tog"><input type="checkbox" data-set="star"'+(SET.star&&all?' checked':'')+(all?'':' disabled')+'>'+tt('set.star')+'</label>'+(all?'':'<p class="setNote">'+tt('set.starLock')+'</p>')+
   '<h4>'+tt('set.gfx')+'</h4>'+seg('gfx',['auto','high','low'])+'<p class="setNote">'+tt('set.gfxNote')+'</p><button class="btn setReset" type="button" id="setReload">'+tt('set.reload')+'</button></div>'}
+/* плеер в настройках: можно послушать любой трек игры */
+const TRK=[['menu',1],['story',1],['stealth',1],['chase',1],['blizzard',1],['boss',1],['win',1],['lose',1],['pause',0],['night_bells',0],['sneak_carol',0],['jingle_minor',0]];
+const PRV=new Audio();PRV.preload='none';let prvK=null,menuHeld=false;
+const mmss=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
+function trkHTML(){return '<div class="trkList">'+TRK.filter(q=>MUS[q[0]]).map(([k,g])=>{const on=prvK===k&&!PRV.paused;
+ return '<button type="button" class="trk'+(on?' on':'')+'" data-trk="'+k+'" aria-pressed="'+on+'"><span class="trkI" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="pl" d="M8 5.5v13l10.5-6.5z"/><path class="st" d="M7 6h3.6v12H7zM13.4 6H17v12h-3.6z"/></svg></span>'+
+  '<span class="trkN">'+tt('trk.'+k)+'</span><span class="trkT">'+(on?mmss(PRV.currentTime)+' / '+mmss(PRV.duration):'')+'</span><span class="trkG'+(g?' gem':'')+'">'+tt(g?'set.tagG':'set.tagS')+'</span><i class="trkP"><i style="width:'+(on&&PRV.duration?PRV.currentTime/PRV.duration*100:0)+'%"></i></i></button>'}).join('')+'</div>'}
+function trkPaint(){document.querySelectorAll('.trk').forEach(b=>{const on=b.dataset.trk===prvK&&!PRV.paused;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+ b.querySelector('.trkT').textContent=on?mmss(PRV.currentTime)+' / '+mmss(PRV.duration):'';b.querySelector('.trkP i').style.width=(on&&PRV.duration?PRV.currentTime/PRV.duration*100:0)+'%'})}
+function playTrk(k){sfx.init();if(prvK===k&&!PRV.paused){stopTrk();return}
+ if(!MUS.menu.paused){MUS.menu.pause();menuHeld=true}prvK=k;PRV.src='assets/audio/'+k+'.mp3';PRV.volume=Math.min(1,0.7*Math.max(0.2,SET.mv));
+ const pr=PRV.play();if(pr&&pr.catch)pr.catch(()=>{});trkPaint()}
+function stopTrk(){PRV.pause();prvK=null;trkPaint();if(menuHeld){menuHeld=false;if(state==='menu'&&sfx.on&&ok('menu')){MUS.menu.volume=0.5*SET.mv;const pr=MUS.menu.play();if(pr&&pr.catch)pr.catch(()=>{})}}}
+PRV.addEventListener('timeupdate',trkPaint);PRV.addEventListener('ended',stopTrk);PRV.addEventListener('error',()=>{if(prvK)stopTrk()});
+new MutationObserver(()=>{if($('drawer').hidden&&prvK)stopTrk()}).observe($('drawer'),{attributes:true,attributeFilter:['hidden']});
 function drawer(tab){drawerTab=tab;const P=$('drawerBody');$('drawerTitle').textContent=tab==='records'?tt('recTitle'):tt(tab);
  if(tab==='how'){const tabs=[['basics',tt('basicsTab')]].concat(LEVELS.map((d,i)=>[String(i),tt('node.'+d.id)]));
   let h='<div class="tabs" role="tablist">'+tabs.map(t=>'<button type="button" role="tab" data-how="'+t[0]+'" class="'+(howTab===t[0]?'on':'')+'" aria-selected="'+(howTab===t[0])+'">'+t[1]+'</button>').join('')+'</div>';
@@ -1207,7 +1231,7 @@ function drawer(tab){drawerTab=tab;const P=$('drawerBody');$('drawerTitle').text
  else P.innerHTML=tt('aboutText').map(q=>'<p class="about">'+q.replace('{n}',EGGS.length)+'</p>').join('')+'<h4>'+tt('author')+'</h4><p class="about">'+tt('authorText')+'</p><div class="soc">'+
   SOC.map(q=>'<a href="'+q[0]+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true">'+q[2]+'</svg>'+q[1]+'</a>').join('')+'</div>';
  const dr=$('drawer');dr.hidden=false;dr.style.top=innerWidth>900?Math.round(document.querySelector('.mRight').getBoundingClientRect().bottom+10)+'px':'';if(tab==='how'||tab==='records'||tab==='about')placeSecrets(tab)}
-function applySet(k){if(k==='diff')DF=DIFF[SET.diff]||DIFF.normal;if(k==='mv')for(const n in MUS)if(!MUS[n].paused)MUS[n].volume=Math.min(1,(n==='menu'?0.5:0.45)*SET.mv);
+function applySet(k){if(k==='diff')DF=DIFF[SET.diff]||DIFF.normal;if(k==='mv'){for(const n in MUS)if(!MUS[n].paused)MUS[n].volume=Math.min(1,(n==='menu'?0.5:0.45)*SET.mv);PRV.volume=Math.min(1,0.7*Math.max(0.2,SET.mv))}
  if(k==='sv'&&sfx.out)sfx.out.gain.value=0.6*SET.sv;if(k==='star')heroStar.visible=SET.star&&secretsAll()}
 /* секретики: орешки, звёздочки и конфеты прячутся по экранам интерфейса */
 const SECRETS=[['nut1','nut','menu'],['star1','star','menu'],['candy1','candy','menu'],['nut2','nut','load'],['candy2','candy','load'],['star2','star','pause'],
@@ -1219,7 +1243,8 @@ let secFound={};try{secFound=JSON.parse(localStorage.getItem('st_sec'))||{}}catc
 const secretsAll=()=>SECRETS.every(q=>secFound[q[0]]);
 function placeSecrets(scr){document.querySelectorAll('.secret[data-scr="'+scr+'"]').forEach(e=>e.remove());
  const drw=scr==='how'||scr==='records'||scr==='about',host=drw?$('drawerBody'):$({menu:'ovStart',load:'ovLoad',pause:'ovPause',end:'ovEnd',credits:'crEndBox'}[scr]);if(!host)return;
- for(const q of SECRETS){if(q[2]!==scr||secFound[q[0]]||Math.random()>0.65)continue;const b=document.createElement('button');b.type='button';b.className='secret';b.dataset.s=q[0];b.dataset.scr=scr;b.setAttribute('aria-label',tt('scrt.'+q[1]));b.innerHTML=SEC_IC[q[1]];
+ const cand=SECRETS.filter(q=>q[2]===scr&&!secFound[q[0]]);if(!cand.length||Math.random()>0.65)return;
+ for(const q of [pick(cand)]){const b=document.createElement('button');b.type='button';b.className='secret';b.dataset.s=q[0];b.dataset.scr=scr;b.setAttribute('aria-label',tt('scrt.'+q[1]));b.innerHTML=SEC_IC[q[1]];
   if(!drw){const side=Math.random()<0.5;b.style.left=(side?rnd(2,13):rnd(85,95))+'%';b.style.top=rnd(scr==='menu'?40:18,84)+'%'}b.style.animationDelay=(-Math.random()*3)+'s';host.appendChild(b)}}
 let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),3400)}
 function collectSecret(b){const id=b.dataset.s,q=SECRETS.find(x=>x[0]===id);if(!q||secFound[id])return;secFound[id]=1;try{localStorage.setItem('st_sec',JSON.stringify(secFound))}catch(e){}
@@ -1228,6 +1253,7 @@ function collectSecret(b){const id=b.dataset.s,q=SECRETS.find(x=>x[0]===id);if(!
  if(drawerTab==='records'&&!$('drawer').hidden)setTimeout(()=>drawer('records'),700)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.secret');if(b){e.stopPropagation();e.preventDefault();collectSecret(b)}},true);
 $('drawerBody').addEventListener('click',e=>{const h=e.target.closest('[data-how]');if(h){howTab=h.dataset.how;drawer('how');return}
+ const tk=e.target.closest('[data-trk]');if(tk){playTrk(tk.dataset.trk);return}
  const b=e.target.closest('button[data-set]');if(b){SET[b.dataset.set]=b.dataset.v;saveSet();applySet(b.dataset.set);drawer('settings');return}if(e.target.id==='setReload')location.reload()});
 $('drawerBody').addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&t.dataset.set){SET[t.dataset.set]=+t.value;t.nextElementSibling.textContent=Math.round(t.value*100);saveSet();applySet(t.dataset.set)}});
 $('drawerBody').addEventListener('change',e=>{const t=e.target;if(t.type==='checkbox'&&t.dataset.set){SET[t.dataset.set]=t.checked;saveSet();applySet(t.dataset.set)}});
@@ -1309,7 +1335,7 @@ function resume(){if(state!=='pause')return;$('ovPause').hidden=true;state='play
 $('resumeBtn').addEventListener('click',resume);$('restartBtn').addEventListener('click',()=>{$('ovPause').hidden=true;MUS.pause.pause();startLevel(LV)});$('toMenuBtn').addEventListener('click',()=>{state='wipe';wipeTo(()=>showMenu(LV))});
 function soundLabels(){const s='<svg aria-hidden="true"><use href="#i-'+(sfx.on?'snd':'mute')+'"/></svg><span>'+tt(sfx.on?'soundOn':'soundOff')+'</span>';$('muteBtn').innerHTML=s;$('menuSound').innerHTML=s;const ps=$('pauseSound');ps.innerHTML='<span class="pIc"><svg aria-hidden="true"><use href="#i-'+(sfx.on?'snd':'mute')+'"/></svg></span><b>'+tt(sfx.on?'soundOn':'soundOff')+'</b><kbd>M</kbd>';ps.classList.toggle('off',!sfx.on);$('muteBtn').setAttribute('aria-pressed',!sfx.on);$('menuSound').classList.toggle('off',!sfx.on)}
 function toggleSound(){sfx.on=!sfx.on;soundLabels();if(!sfx.on)stopAll();else if(state==='play'){playM(L.stealth?curSt:L.music,0.45);if(L.stealth)playM('chase',0)}else if(state==='credits')playM('win',0.6);else if(state==='pause')playM('pause',0.4);else if(state==='menu')playM('menu',0.5);else if(state==='load'||state==='intro')playM('story',0.35)}
-$('muteBtn').addEventListener('click',toggleSound);$('menuSound').addEventListener('click',toggleSound);$('pauseSound').addEventListener('click',toggleSound);$('snowBtn').addEventListener('click',throwSnow);
+$('muteBtn').addEventListener('click',toggleSound);$('menuSound').addEventListener('click',toggleSound);$('pauseSound').addEventListener('click',toggleSound);$('snowBtn').addEventListener('click',()=>throwSnow());
 addEventListener('langchange',()=>{soundLabels();renderTickets();if(!$('playBtn').disabled)$('playLbl').textContent=tt(LEVELS[LV].id==='king'?'fight':'play');else $('playLbl').textContent=tt('loading');
  if(drawerTab&&!$('drawer').hidden)drawer(drawerTab);if(state==='load'){fillLoader();animateRoad(LV);$('lGo').textContent=tt($('lGo').disabled?'prep':'start')}applyLevelText();updateHud()});
 addEventListener('keydown',e=>{if(state==='intro'&&(e.code==='Enter'||e.code==='Space'||e.code==='Escape')){endIntro();e.preventDefault();return}
@@ -1328,7 +1354,13 @@ addEventListener('blur',()=>{keys={}});
 
 /* сенсорный джойстик: появляется там, где коснулся пальцем */
 const joy=$('joy'),knob=$('joyKnob'),JR=46;
-cv.addEventListener('pointerdown',e=>{if(state!=='play')return;drag={x:e.clientX,y:e.clientY,dx:0,dz:0};try{cv.setPointerCapture(e.pointerId)}catch(err){}
+/* мышь на компьютере: клик по полю — бросок снежка в точку под курсором */
+const aimRay=new THREE.Raycaster(),aimPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),aimV=new THREE.Vector2(),aimHit=new THREE.Vector3();
+function groundAt(cx,cy){const r=cv.getBoundingClientRect();aimV.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);aimRay.setFromCamera(aimV,cam);return aimRay.ray.intersectPlane(aimPlane,aimHit)?{x:aimHit.x,z:aimHit.z}:null}
+cv.addEventListener('contextmenu',e=>{if(state==='play')e.preventDefault()});
+cv.addEventListener('pointerdown',e=>{if(state!=='play')return;
+ if(e.pointerType==='mouse'){if(e.button===0||e.button===2){const a=groundAt(e.clientX,e.clientY);if(a)throwSnow(a)}return}
+ drag={x:e.clientX,y:e.clientY,dx:0,dz:0};try{cv.setPointerCapture(e.pointerId)}catch(err){}
  const r=wrap.getBoundingClientRect();joy.style.left=(e.clientX-r.left)+'px';joy.style.top=(e.clientY-r.top)+'px';knob.style.transform='';joy.classList.add('on')});
 cv.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;const d=Math.hypot(dx,dy);if(d>JR){dx*=JR/d;dy*=JR/d}
  knob.style.transform='translate('+dx+'px,'+dy+'px)';const m=Math.hypot(dx,dy)/JR;drag.dx=m<0.15?0:dx/JR;drag.dz=m<0.15?0:dy/JR});
@@ -1339,9 +1371,12 @@ if(DBG)window.__g={sim(dir,n){keys={};if(dir)(Array.isArray(dir)?dir:[dir]).forE
  tp(x,z,h){p.x=x;p.z=z;p.vx=p.vz=0;if(h!=null)p.h=h},mouseAt(i,x,z,h,st){const m=mice[i];Object.assign(m,{x,z,h,state:st||'patrol',t:2});return m.state},kingAt(x,z,st){Object.assign(king,{x,z,state:st||'chase',t:2,ci:crumbs.length-1})},
  trs(){return trenches.map(t=>[t.x,t.z,t.st])},gather(){crumbs.length=0;for(let i=0;i<20;i++)crumbs.push({x:p.x-4+i*0.2,z:p.z});fol().forEach((s,i)=>{s.x=p.x-1-(i+1)*1.1;s.z=p.z})},kingT(t){king.t=t},res(){return soldiers.map(s=>[+s.x.toFixed(1),+s.z.toFixed(1),s.st])},st(){return{state,p:{x:+p.x.toFixed(2),z:+p.z.toFixed(2)},king:king&&{x:+king.x.toFixed(1),z:+king.z.toFixed(1),st:king.state,cr:king.crowns},
   sold:soldiers.map(s=>s.st),tr:trenches.map(t=>t.st),gifts:gifts.map(g=>g.st),delivered,lamps:switches.map(w=>w.on),shards:shards.map(q=>q.got),eggs:Object.keys(eggFound).length,mice:mice.map(m=>m.state)}},
- snow(){throwSnow()},modal(){return state==='modal'},close(){closeModal()},firs(){return parkFirs.length},stuck(){return mice.map(m=>m.unst||0)},summon(n){summonMice(n)},secrets(){return Object.keys(secFound).length},hideAt(x,z){p.x=x;p.z=z;p.vx=p.vz=0},credits(){tPlay=123;showCredits()},crEnd(){crFinish()},guide(){return guideTarget()},obj(){return {on:$('objCard').classList.contains('show'),t:objT}},music(){return curSt},stam(){return mice.map(m=>[m.state,+m.stam.toFixed(2)])},hid(){return{hidden,snowN,drift:!!inDrift}},cages(){return cages.map(c=>c.list.length)},jail(i){toJail(soldiers[i])},king(){return king&&{st:king.state,t:+king.t.toFixed(2),x:king.x,z:king.z,cd:king.cd}},mice(){return mice.map(m=>({st:m.state,x:+m.x.toFixed(1),z:+m.z.toFixed(1),h:+m.h.toFixed(2)}))},stunAll(){mice.forEach(m=>{m.state='stun';m.t=99})},
+ snow(){throwSnow()},prv(){return{k:prvK,paused:PRV.paused,err:PRV.error&&PRV.error.code,rs:PRV.readyState,t:PRV.currentTime,menu:MUS.menu.paused,bad:Object.keys(MUS).filter(k=>MUS[k].bad)}},ground(cx,cy){return groundAt(cx,cy)},blk(a,b,c,d){return blocked(a,b,c,d)},heading(){return p.h},aimAt(x,z){const v=new THREE.Vector3(x,0,z).project(cam),r=cv.getBoundingClientRect();return {cx:r.left+(v.x+1)/2*r.width,cy:r.top+(1-v.y)/2*r.height}},modal(){return state==='modal'},close(){closeModal()},firs(){return parkFirs.length},stuck(){return mice.map(m=>m.unst||0)},summon(n){summonMice(n)},secrets(){return Object.keys(secFound).length},hideAt(x,z){p.x=x;p.z=z;p.vx=p.vz=0},credits(){tPlay=123;showCredits()},crEnd(){crFinish()},guide(){return guideTarget()},obj(){return {on:$('objCard').classList.contains('show'),t:objT}},music(){return curSt},stam(){return mice.map(m=>[m.state,+m.stam.toFixed(2)])},hid(){return{hidden,snowN,drift:!!inDrift}},cages(){return cages.map(c=>c.list.length)},jail(i){toJail(soldiers[i])},king(){return king&&{st:king.state,t:+king.t.toFixed(2),x:king.x,z:king.z,cd:king.cd}},mice(){return mice.map(m=>({st:m.state,x:+m.x.toFixed(1),z:+m.z.toFixed(1),h:+m.h.toFixed(2)}))},stunAll(){mice.forEach(m=>{m.state='stun';m.t=99})},
  frames(n){for(let i=0;i<n;i++){clock+=1/60;draw(1/60)}renderer.render(scene,cam)},lv(i){showLoader(i)},items(){return{gifts:gifts.map(g=>[g.x,g.z]),shards:shards.map(q=>[q.x,q.z]),lamps:switches.map(w=>[w.x,w.z])}},start(){beginFromLoader()},intro(){showIntro(false)},obs:()=>OBS,clearEggs(){eggFound={};eggMarks.forEach(m=>m.s.visible=true)}};
 for(const m of eggMarks)if(eggFound[m.e.id])m.s.visible=false;
 setLang(getLang());
+/* на телефоне: плашка, что игра сделана под компьютер (закрывается навсегда) */
+{let seen=false;try{seen=localStorage.getItem('st_mob')==='1'}catch(e){}if(matchMedia('(pointer:coarse)').matches&&!seen)$('mobNote').hidden=false;
+ $('mobOk').addEventListener('click',()=>{$('mobNote').hidden=true;try{localStorage.setItem('st_mob','1')}catch(e){}})}
 reset();state='menu';resize();requestAnimationFrame(frame);placeSecrets('menu');setTimeout(menuMusicCheck,1200);
 }

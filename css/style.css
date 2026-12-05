@@ -533,3 +533,42 @@ body[data-lv=king] .only-stealth{display:none!important}
 
 /* золотая звезда над Щелкунчиком — награда за все секретики (рисуется в 3D) */
 @media(min-width:901px){.drawer{border-top:1px solid var(--line);border-top-left-radius:16px}}
+
+/* ===== телефоны: без горизонтального скролла, игра не просвечивает снизу, меньше нагрузки ===== */
+.game{height:100%;height:100dvh}
+.ov.menu,.ov.load,.ov.end,.drawerBody,.mdCard{overflow-x:hidden}
+.ov.menu{background:var(--deep)}
+.ov.menu .bgimg,.ov.menu::before{position:fixed}
+.game.uiOff .hud,.game.uiOff .goal,.game.uiOff .ctrl,.game.uiOff .hint,.game.uiOff .frost{display:none}
+@media(max-width:700px){
+ .goal{display:none}
+ .hint{bottom:calc(78px + env(safe-area-inset-bottom));font-size:13.5px}
+ .hud{gap:5px;flex-wrap:wrap}.pill{padding:4px 8px;border-radius:10px}.pill span{font-size:10.5px}.pill b{font-size:15px}
+}
+@media (hover:none) and (pointer:coarse){
+ *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ .selDesc{background:rgba(6,13,34,.82)}.mLinks button,.langs{background:rgba(6,13,34,.8)}.ov.end .card{background:rgba(8,16,40,.86)}.ticket{background:rgba(8,16,40,.92)}
+}
+/* плашка «под компьютер» на телефонах */
+.mobNote{display:flex;align-items:center;gap:10px;width:min(580px,100%);box-sizing:border-box;padding:10px 12px;border-radius:14px;background:rgba(20,30,64,.92);border:1px solid rgba(224,176,79,.45);font-size:13.5px;line-height:1.35;color:#e8ecff;text-align:left}
+.mobNote svg{width:26px;height:26px;flex:none;fill:none;stroke:var(--brass);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mobNote button{flex:none;min-height:34px;padding:0 12px;border-radius:10px;border:0;background:var(--lacquer);color:#fff;font-weight:800;font-size:13px}
+/* прицел для броска снежка мышью */
+@media (hover:hover) and (pointer:fine){#cv{cursor:crosshair}}
+/* плеер треков в настройках */
+.trkList{display:grid;gap:6px;margin:4px 0 6px}
+.trk{position:relative;display:grid;grid-template-columns:30px 1fr auto auto;align-items:center;gap:10px;width:100%;padding:9px 12px 11px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:inherit;font:inherit;text-align:left;cursor:pointer;overflow:hidden;transition:background .15s,border-color .15s}
+.trk:hover{background:rgba(255,255,255,.08)}
+.trk:focus-visible{outline:2px solid var(--gold,#f2c14e);outline-offset:2px}
+.trk.on{border-color:rgba(242,193,78,.55);background:rgba(242,193,78,.1)}
+.trkI{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.1)}
+.trk.on .trkI{background:#c8342f}
+.trkI svg{width:15px;height:15px;fill:#fff}
+.trkI .st,.trk.on .trkI .pl{display:none}.trk.on .trkI .st{display:block}
+.trkN{font-weight:700;font-size:14.5px;line-height:1.25}
+.trkT{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
+.trkG{font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.08);opacity:.8}
+.trkG.gem{background:rgba(242,193,78,.16);color:#f6d58a;opacity:1}
+.trkP{position:absolute;left:0;right:0;bottom:0;height:3px;background:transparent}
+.trkP i{display:block;height:100%;width:0;background:#f2c14e;transition:width .25s linear}
+@media(max-width:420px){.trk{grid-template-columns:28px 1fr auto;gap:8px}.trkT{display:none}}
