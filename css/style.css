@@ -488,7 +488,8 @@ body[data-lv=king] .only-stealth{display:none!important}
 /* ===== всплывашка ===== */
 .toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));z-index:55;transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);
  padding:10px 18px;border-radius:14px;background:rgba(8,16,40,.95);border:1px solid rgba(224,176,79,.55);color:var(--snow);font-weight:700;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:calc(100% - 24px);text-align:center}
-.toast.show{transform:translate(-50%,0)}
+.toast{visibility:hidden;opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .2s,visibility 0s .35s}
+.toast.show{transform:translate(-50%,0);visibility:visible;opacity:1;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .2s}
 
 /* ===== секретики: орешки, звёздочки, конфеты ===== */
 .secret{position:absolute;z-index:4;width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer;opacity:.55;transition:opacity .2s,transform .2s;animation:sway 3.4s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(255,214,120,.45))}
@@ -572,3 +573,16 @@ body[data-lv=king] .only-stealth{display:none!important}
 .trkP{position:absolute;left:0;right:0;bottom:0;height:3px;background:transparent}
 .trkP i{display:block;height:100%;width:0;background:#f2c14e;transition:width .25s linear}
 @media(max-width:420px){.trk{grid-template-columns:28px 1fr auto;gap:8px}.trkT{display:none}}
+
+/* общие кнопки вне игры: «Назад» на загрузке слева, звук справа */
+.gBtn{position:fixed;top:max(14px,env(safe-area-inset-top));z-index:54;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 15px;border-radius:12px;border:1px solid rgba(234,217,181,.28);background:rgba(6,13,34,.62);color:var(--snow);font-weight:700;font-size:15px;backdrop-filter:blur(4px);cursor:pointer}
+.gBtn:hover{border-color:var(--brass)}
+.gBtn:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.gBtn svg{width:20px;height:20px}
+.gBack{left:max(14px,env(safe-area-inset-left))}
+.gSnd{right:max(14px,env(safe-area-inset-right))}
+.gSnd.off{color:var(--mute)}
+@media(max-width:700px){.gBtn{min-height:38px;padding:0 11px;font-size:13.5px}.gSnd span{display:none}}
+/* на узких экранах контент загрузки начинается под кнопками «Назад» и «Звук» */
+@media(max-width:700px){.ov.load{padding-top:calc(58px + env(safe-area-inset-top))}}
+@media(max-height:520px){.ov.load{padding-top:calc(54px + env(safe-area-inset-top))}}

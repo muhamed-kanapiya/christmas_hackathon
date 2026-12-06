@@ -1168,9 +1168,10 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-las
  else{clock+=dt;if(state==='caught'){caughtT-=dt;if(caughtT<=0)finish(false,caughtWhy)}}
  const sv=state==='menu'||state==='intro'||state==='credits';if(sv!==snowVis||(sv&&snowAt!==state)){snowVis=sv;$('snowfx').classList.toggle('off',!sv);if(sv)snowUnder(state)}
  const cover=state==='menu'||state==='load'||state==='intro'||state==='credits'||state==='end';if(cover!==uiOff){uiOff=cover;wrap.classList.toggle('uiOff',cover)}
+ if(state!==gState){gState=state;$('gBack').hidden=state!=='load';$('gSnd').hidden=!(state==='load'||state==='intro'||state==='end'||state==='credits')}
  if(cover)return;if(state==='pause'){pauseFr=(pauseFr+1)%20;if(pauseFr)return}
  draw(dt);renderer.render(scene,cam)}
-let uiOff=false,pauseFr=0;
+let uiOff=false,pauseFr=0,gState='';
 let snowVis=true,snowAt='';
 /* снег рисуется под интерфейсом экрана, а не поверх кнопок и текста */
 function snowUnder(st){const sf=$('snowfx'),ov=$(st==='menu'?'ovStart':st==='intro'?'ovIntro':'ovCredits'),ref=ov.querySelector(st==='menu'?'.mTop':st==='intro'?'.grain':'.crView');if(ref&&sf.nextSibling!==ref)ov.insertBefore(sf,ref);sf.style.zIndex='0';snowAt=st}
@@ -1292,6 +1293,7 @@ function showLoader(i){const tok=++loadTok;LV=i;L=LEVELS[i];state='load';stopAll
  playM('story',0.35);let k=0;
  const tick=()=>{if(tok!==loadTok||state!=='load')return;if(k<steps.length){steps[k++].classList.add('on');setTimeout(tick,150)}else{go.disabled=false;go.textContent=tt('start');$('lHint').hidden=false;$('lSteps').classList.add('walk');go.focus()}};
  setTimeout(()=>{if(tok!==loadTok)return;reset();try{renderer.compile(scene,cam)}catch(e){}tick()},60)}
+function backFromLoader(){if(state!=='load')return;loadTok++;showMenu(LV)}
 function beginFromLoader(){if(state!=='load'||$('lGo').disabled)return;state='wipe';$('lGo').disabled=true;wipeTo(()=>{$('ovLoad').hidden=true;startLevel(LV,true,true)})}
 
 /* вступление как в кино: леттербокс, смена кадров с медленным наездом, фразы проявляются по словам и уходят вверх */
@@ -1333,9 +1335,9 @@ $('sneakBtn').addEventListener('click',()=>{sneakT=!sneakT;$('sneakBtn').classLi
 function pause(){if(state!=='play')return;state='pause';keys={};endDrag();for(const k in MUS)if(k!=='pause'&&!MUS[k].paused){MUS[k].pause();MUS[k].wasOn=true}playM('pause',0.4);placeSecrets('pause');$('ovPause').hidden=false;$('resumeBtn').focus()}
 function resume(){if(state!=='pause')return;$('ovPause').hidden=true;state='play';last=performance.now();MUS.pause.pause();for(const k in MUS)if(MUS[k].wasOn){MUS[k].wasOn=false;if(sfx.on){const pr=MUS[k].play();if(pr)pr.catch(()=>{})}}cv.focus()}
 $('resumeBtn').addEventListener('click',resume);$('restartBtn').addEventListener('click',()=>{$('ovPause').hidden=true;MUS.pause.pause();startLevel(LV)});$('toMenuBtn').addEventListener('click',()=>{state='wipe';wipeTo(()=>showMenu(LV))});
-function soundLabels(){const s='<svg aria-hidden="true"><use href="#i-'+(sfx.on?'snd':'mute')+'"/></svg><span>'+tt(sfx.on?'soundOn':'soundOff')+'</span>';$('muteBtn').innerHTML=s;$('menuSound').innerHTML=s;const ps=$('pauseSound');ps.innerHTML='<span class="pIc"><svg aria-hidden="true"><use href="#i-'+(sfx.on?'snd':'mute')+'"/></svg></span><b>'+tt(sfx.on?'soundOn':'soundOff')+'</b><kbd>M</kbd>';ps.classList.toggle('off',!sfx.on);$('muteBtn').setAttribute('aria-pressed',!sfx.on);$('menuSound').classList.toggle('off',!sfx.on)}
-function toggleSound(){sfx.on=!sfx.on;soundLabels();if(!sfx.on)stopAll();else if(state==='play'){playM(L.stealth?curSt:L.music,0.45);if(L.stealth)playM('chase',0)}else if(state==='credits')playM('win',0.6);else if(state==='pause')playM('pause',0.4);else if(state==='menu')playM('menu',0.5);else if(state==='load'||state==='intro')playM('story',0.35)}
-$('muteBtn').addEventListener('click',toggleSound);$('menuSound').addEventListener('click',toggleSound);$('pauseSound').addEventListener('click',toggleSound);$('snowBtn').addEventListener('click',()=>throwSnow());
+function soundLabels(){const s='<svg aria-hidden="true"><use href="#i-'+(sfx.on?'snd':'mute')+'"/></svg><span>'+tt(sfx.on?'soundOn':'soundOff')+'</span>';$('muteBtn').innerHTML=s;$('menuSound').innerHTML=s;$('gSnd').innerHTML=s;$('gSnd').classList.toggle('off',!sfx.on);$('gSnd').setAttribute('aria-pressed',!sfx.on);const ps=$('pauseSound');ps.innerHTML='<span class="pIc"><svg aria-hidden="true"><use href="#i-'+(sfx.on?'snd':'mute')+'"/></svg></span><b>'+tt(sfx.on?'soundOn':'soundOff')+'</b><kbd>M</kbd>';ps.classList.toggle('off',!sfx.on);$('muteBtn').setAttribute('aria-pressed',!sfx.on);$('menuSound').classList.toggle('off',!sfx.on)}
+function toggleSound(){sfx.on=!sfx.on;soundLabels();if(!sfx.on)stopAll();else if(state==='play'){playM(L.stealth?curSt:L.music,0.45);if(L.stealth)playM('chase',0)}else if(state==='credits')playM('win',0.6);else if(state==='end')playM(nextLv===LV?'lose':'win',0.6);else if(state==='pause')playM('pause',0.4);else if(state==='menu')playM('menu',0.5);else if(state==='load'||state==='intro')playM('story',0.35)}
+$('muteBtn').addEventListener('click',toggleSound);$('menuSound').addEventListener('click',toggleSound);$('pauseSound').addEventListener('click',toggleSound);$('gSnd').addEventListener('click',toggleSound);$('gBack').addEventListener('click',backFromLoader);$('snowBtn').addEventListener('click',()=>throwSnow());
 addEventListener('langchange',()=>{soundLabels();renderTickets();if(!$('playBtn').disabled)$('playLbl').textContent=tt(LEVELS[LV].id==='king'?'fight':'play');else $('playLbl').textContent=tt('loading');
  if(drawerTab&&!$('drawer').hidden)drawer(drawerTab);if(state==='load'){fillLoader();animateRoad(LV);$('lGo').textContent=tt($('lGo').disabled?'prep':'start')}applyLevelText();updateHud()});
 addEventListener('keydown',e=>{if(state==='intro'&&(e.code==='Enter'||e.code==='Space'||e.code==='Escape')){endIntro();e.preventDefault();return}
@@ -1343,6 +1345,7 @@ addEventListener('keydown',e=>{if(state==='intro'&&(e.code==='Enter'||e.code==='
  if(state==='credits'&&(e.code==='Enter'||e.code==='Space'||e.code==='Escape')){if(!$('crEndBox').hidden)crExit();else crFinish();e.preventDefault();return}
  if(state==='play'&&objT>0&&(e.code==='Enter'||e.code==='Space')){hideObjective();e.preventDefault();return}
  if(state==='load'&&(e.code==='Enter'||e.code==='Space')){beginFromLoader();e.preventDefault();return}
+ if(state==='load'&&e.code==='Escape'){backFromLoader();e.preventDefault();return}
  if(state==='menu'&&e.code==='Escape'){$('drawer').hidden=true;drawerTab=null;return}
  if(e.code==='KeyM'&&state!=='intro'&&!e.repeat){toggleSound();e.preventDefault();return}
  if(state==='pause'&&(e.code==='Escape'||e.code==='KeyP')){resume();e.preventDefault();return}
